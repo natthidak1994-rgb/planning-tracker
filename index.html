@@ -59,7 +59,7 @@
                 <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 border-b border-slate-100 pb-4 mb-6">
                     <div>
                         <h2 class="text-xl font-bold text-slate-800">📝 แบบฟอร์มบันทึกการทำงานประจำวัน</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">ระบบจะตรวจสอบเวลาส่งงาน หากเกินกำหนดจะเปลี่ยนสถานะเป็น <span class="text-rose-600 font-bold">"ล่าช้า/มีปัญหา"</span> อัตโนมัติ</p>
+                        <p class="text-xs text-slate-500 mt-0.5">ติ๊กช่อง <span class="text-indigo-700 font-bold">"เสร็จตามเวลา"</span> หากทำเสร็จภายในช่วงเวลาที่กำหนด | หากเลยกำหนดจะปรับสถานะเป็น <span class="text-rose-600 font-bold">"ล่าช้า/มีปัญหา"</span> อัตโนมัติ</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-3 bg-indigo-50 p-3 rounded-xl border border-indigo-200 shadow-xs">
                         <div class="flex items-center gap-2">
@@ -92,7 +92,7 @@
                                 <th class="px-3 py-3 text-center w-28">เวลา / ช่วงเวลา</th>
                                 <th class="px-4 py-3">รายละเอียดหัวข้องาน</th>
                                 <th class="px-3 py-3 text-center w-24">ความถี่</th>
-                                <th class="px-4 py-3 text-center w-32 bg-indigo-700">ผลงานรายวันนี้ (%)</th>
+                                <th class="px-4 py-3 text-center w-36 bg-indigo-700">เสร็จภายในช่วงเวลา</th>
                                 <th class="px-4 py-3 text-center w-32">สถานะงาน</th>
                                 <th class="px-4 py-3">หมายเหตุ / ปัญหาที่พบ</th>
                                 <th id="adminColHeader" class="px-2 py-3 text-center w-12 hidden">จัดการ</th>
@@ -118,7 +118,7 @@
                             <tr class="bg-slate-100 text-slate-600 uppercase text-[10px]">
                                 <th class="px-4 py-2.5">วันที่</th>
                                 <th class="px-4 py-2.5">พนักงาน</th>
-                                <th class="px-4 py-2.5 text-center">จำนวนหัวข้อที่บันทึก</th>
+                                <th class="px-4 py-2.5 text-center">จำนวนหัวข้อที่ติ๊กเสร็จ</th>
                                 <th class="px-4 py-2.5 text-center">ค่าเฉลี่ยผลงานวันนั้น</th>
                                 <th class="px-4 py-2.5 text-center">จัดการ</th>
                             </tr>
@@ -138,7 +138,7 @@
                 </div>
                 <div class="flex items-center gap-3">
                     <label class="text-xs font-semibold text-slate-600">รอบเดือน/ปี:</label>
-                    <input type="month" id="filterPeriod" onchange="updateDashboard()" value="2026-10" class="bg-slate-50 border border-slate-300 text-slate-800 text-xs font-semibold rounded-lg px-3 py-2 outline-none">
+                    <input type="month" id="filterPeriod" onchange="updateDashboard()" value="2026-12" class="bg-slate-50 border border-slate-300 text-slate-800 text-xs font-semibold rounded-lg px-3 py-2 outline-none">
                 </div>
             </div>
 
@@ -187,7 +187,7 @@
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-slate-600 mb-1">เดือน/ปี ที่ประเมิน</label>
-                        <input type="month" id="evalPeriod" value="2026-10" onchange="loadEvaluationForm()" class="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs font-medium">
+                        <input type="month" id="evalPeriod" value="2026-12" onchange="loadEvaluationForm()" class="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs font-medium">
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-slate-600 mb-1">ชื่อผู้ประเมิน / หัวหน้างาน</label>
@@ -391,7 +391,6 @@
             ]
         };
 
-        // Default KPI Matrix data to prevent empty table
         let kpiMatrix = [
             { employee: "หมิว", seq: 1, topic: "ส่งมอบรายงานตามกำหนดและถูกต้อง", weight: 30, target: 95 },
             { employee: "หมิว", seq: 2, topic: "ประสิทธิภาพการวางแผนผลิตประจำวัน", weight: 40, target: 90 },
@@ -410,7 +409,6 @@
         let evaluations = {};
         let dailyLogs = {};
 
-        // Parse time range string e.g. "18.00-18.30" or "18.00 เป็นต้นไป" to get end hour/minute
         function parseEndTime(timeStr) {
             if (!timeStr) return { hour: 23, minute: 59 };
             let parts = timeStr.split('-');
@@ -424,7 +422,51 @@
             return { hour: h, minute: m };
         }
 
-        // Fetch Data from Google Sheets
+        function isPastScheduledTime(timeStr, dateStr) {
+            const now = new Date();
+            const todayStr = now.toISOString().split('T')[0];
+            if (dateStr < todayStr) return true;
+            if (dateStr > todayStr) return false;
+            const deadline = parseEndTime(timeStr);
+            const curH = now.getHours();
+            const curM = now.getMinutes();
+            return curH > deadline.hour || (curH === deadline.hour && curM > deadline.minute);
+        }
+
+        function onCheckboxToggle(checkboxEl, timeStr, dateStr) {
+            const row = checkboxEl.closest('tr');
+            const statusSelect = row.querySelector('.daily-status');
+            const labelEl = row.querySelector('.check-label');
+            const noteInput = row.querySelector('.daily-note');
+
+            if (checkboxEl.checked) {
+                if (labelEl) labelEl.innerText = "เสร็จ (100%)";
+                const late = isPastScheduledTime(timeStr, dateStr);
+                if (late && statusSelect.value === 'เรียบร้อย') {
+                    statusSelect.value = 'มีปัญหา/ล่าช้า';
+                    if (!noteInput.value) noteInput.value = 'ติ๊กเสร็จหลังเลยช่วงเวลาที่กำหนด';
+                } else if (!late) {
+                    statusSelect.value = 'เรียบร้อย';
+                }
+            } else {
+                if (labelEl) labelEl.innerText = "ยังไม่เสร็จ (0%)";
+                if (isPastScheduledTime(timeStr, dateStr)) {
+                    statusSelect.value = 'มีปัญหา/ล่าช้า';
+                    if (!noteInput.value) noteInput.value = 'ระบบตั้งให้อัตโนมัติ: เลยเวลาตามกำหนด';
+                }
+            }
+            updateStatusStyle(statusSelect);
+        }
+
+        function updateStatusStyle(selectEl) {
+            if (!selectEl) return;
+            if (selectEl.value === 'มีปัญหา/ล่าช้า') {
+                selectEl.classList.add('text-rose-600', 'font-bold');
+            } else {
+                selectEl.classList.remove('text-rose-600', 'font-bold');
+            }
+        }
+
         async function fetchSheetData(manual = false) {
             const statusEl = document.getElementById('syncStatus');
             if(statusEl) statusEl.innerText = "(กำลังซิงค์...)";
@@ -643,26 +685,25 @@
                 return;
             }
 
-            const now = new Date();
-            const todayStr = now.toISOString().split('T')[0];
-            const isToday = (date === todayStr);
-            const currentHour = now.getHours();
-            const currentMinute = now.getMinutes();
+            const pastDeadlineDefault = isPastScheduledTime;
 
             tasks.forEach((t, index) => {
                 let item = savedData[t.task];
-                
-                // Auto set status to "มีปัญหา/ล่าช้า" if past the scheduled task end time and no input/not completed yet on current day
-                if (!item && isToday) {
-                    let deadline = parseEndTime(t.time);
-                    if (currentHour > deadline.hour || (currentHour === deadline.hour && currentMinute > deadline.minute)) {
-                        item = { actual: '', status: 'มีปัญหา/ล่าช้า', note: 'ระบบตั้งให้อัตโนมัติ: เลยเวลาตามกำหนด' };
-                    }
+                let isChecked = false;
+                let statusVal = 'เรียบร้อย';
+                let noteVal = '';
+
+                if (item) {
+                    isChecked = item.completed === true || parseFloat(item.actual) >= 100;
+                    statusVal = item.status || (isChecked ? 'เรียบร้อย' : 'มีปัญหา/ล่าช้า');
+                    noteVal = item.note || '';
+                } else if (pastDeadlineDefault(t.time, date)) {
+                    isChecked = false;
+                    statusVal = 'มีปัญหา/ล่าช้า';
+                    noteVal = 'ระบบตั้งให้อัตโนมัติ: เลยเวลาตามกำหนด';
                 }
 
-                if (!item) {
-                    item = { actual: '', status: 'เรียบร้อย', note: '' };
-                }
+                const statusClass = statusVal === 'มีปัญหา/ล่าช้า' ? 'text-rose-600 font-bold' : '';
 
                 tbody.innerHTML += `
                     <tr class="hover:bg-slate-50" data-index="${index}">
@@ -670,17 +711,20 @@
                         <td class="px-3 py-2 font-semibold text-slate-800"><span class="task-title-input">${t.task}</span></td>
                         <td class="px-2 py-2 text-center text-slate-600">${t.freq}</td>
                         <td class="px-4 py-2 text-center bg-indigo-50/40">
-                            <input type="number" min="0" max="100" value="${item.actual}" class="daily-actual w-20 text-center bg-white border border-slate-300 rounded-md py-1 text-xs font-bold text-indigo-700" placeholder="0-100">
+                            <label class="inline-flex items-center justify-center gap-2 cursor-pointer select-none">
+                                <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="onCheckboxToggle(this, '${t.time}', '${date}')" class="daily-check w-4 h-4 accent-indigo-600 rounded cursor-pointer">
+                                <span class="check-label text-xs font-semibold ${isChecked ? 'text-emerald-700' : 'text-slate-500'}">${isChecked ? 'เสร็จ (100%)' : 'ยังไม่เสร็จ (0%)'}</span>
+                            </label>
                         </td>
                         <td class="px-3 py-2 text-center">
-                            <select class="daily-status bg-white border border-slate-300 rounded-md py-1 px-1.5 text-xs cursor-pointer ${item.status === 'มีปัญหา/ล่าช้า' ? 'text-rose-600 font-bold' : ''}">
-                                <option value="เรียบร้อย" ${item.status === 'เรียบร้อย' ? 'selected' : ''}>✅ เรียบร้อย</option>
-                                <option value="มีปัญหา/ล่าช้า" ${item.status === 'มีปัญหา/ล่าช้า' ? 'selected' : ''}>⚠️ ล่าช้า/มีปัญหา</option>
-                                <option value="ไม่ได้ทำ/ติดงานอื่น" ${item.status === 'ไม่ได้ทำ/ติดงานอื่น' ? 'selected' : ''}>❌ ไม่ได้ทำ</option>
+                            <select onchange="updateStatusStyle(this)" class="daily-status bg-white border border-slate-300 rounded-md py-1 px-1.5 text-xs cursor-pointer ${statusClass}">
+                                <option value="เรียบร้อย" ${statusVal === 'เรียบร้อย' ? 'selected' : ''}>✅ เรียบร้อย</option>
+                                <option value="มีปัญหา/ล่าช้า" ${statusVal === 'มีปัญหา/ล่าช้า' ? 'selected' : ''}>⚠️ ล่าช้า/มีปัญหา</option>
+                                <option value="ไม่ได้ทำ/ติดงานอื่น" ${statusVal === 'ไม่ได้ทำ/ติดงานอื่น' ? 'selected' : ''}>❌ ไม่ได้ทำ</option>
                             </select>
                         </td>
                         <td class="px-3 py-2">
-                            <input type="text" value="${item.note}" class="daily-note w-full bg-white border border-slate-300 rounded-md px-2.5 py-1 text-xs" placeholder="บันทึกรายละเอียด / ปัญหา / สาเหตุ">
+                            <input type="text" value="${noteVal}" class="daily-note w-full bg-white border border-slate-300 rounded-md px-2.5 py-1 text-xs" placeholder="บันทึกรายละเอียด / ปัญหา / สาเหตุ">
                         </td>
                     </tr>
                 `;
@@ -708,10 +752,11 @@
                 const titleEl = row.querySelector('.task-title-input');
                 if (titleEl) {
                     const task = titleEl.innerText;
-                    const actual = row.querySelector('.daily-actual').value;
+                    const checked = row.querySelector('.daily-check').checked;
+                    const actual = checked ? '100' : '0';
                     const status = row.querySelector('.daily-status').value;
                     const note = row.querySelector('.daily-note').value;
-                    dayRecord[task] = { actual, status, note };
+                    dayRecord[task] = { completed: checked, actual, status, note };
                 }
             });
 
@@ -745,22 +790,23 @@
                 const tasks = Object.keys(log);
 
                 let totalActual = 0;
-                let count = 0;
+                let checkedCount = 0;
                 tasks.forEach(t => {
-                    if (log[t].actual !== '') {
-                        totalActual += parseFloat(log[t].actual);
-                        count++;
+                    const done = log[t].completed === true || parseFloat(log[t].actual) >= 100;
+                    if (done) {
+                        checkedCount++;
+                        totalActual += 100;
                     }
                 });
 
-                const avgActual = count > 0 ? (totalActual / count).toFixed(1) : '-';
+                const avgActual = tasks.length > 0 ? (totalActual / tasks.length).toFixed(1) : '0.0';
                 const isEditable = isAdmin || (date >= yesterdayStr);
 
                 tbody.innerHTML += `
                     <tr class="hover:bg-slate-50">
                         <td class="px-4 py-2 font-medium text-slate-800">${date} ${!isEditable ? '<span class="text-[10px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded font-normal">🔒 ล็อกแล้ว</span>' : ''}</td>
                         <td class="px-4 py-2">${emp}</td>
-                        <td class="px-4 py-2 text-center">${count} / ${tasks.length} หัวข้อ</td>
+                        <td class="px-4 py-2 text-center">${checkedCount} / ${tasks.length} หัวข้อ</td>
                         <td class="px-4 py-2 text-center font-bold text-indigo-600">${avgActual}%</td>
                         <td class="px-4 py-2 text-center">
                             ${isEditable ? `<button onclick="editDailyLog('${date}')" class="text-indigo-600 hover:text-indigo-800 bg-indigo-50 px-2.5 py-1 rounded-md text-[11px] cursor-pointer">✏️ ดู/แก้ไข</button>` : `<span class="text-slate-400 text-[11px]">ล็อกแล้ว</span>`}
