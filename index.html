@@ -42,6 +42,7 @@
             <div class="max-w-7xl mx-auto px-4 py-1.5 flex justify-center md:justify-start">
                 <nav class="flex flex-wrap gap-1 text-xs font-medium">
                     <button onclick="switchTab('daily')" id="nav-daily" class="px-3 py-2 rounded-lg transition text-indigo-200 hover:text-white cursor-pointer">📅 บันทึกงานรายวัน</button>
+                    <button onclick="switchTab('adminDailySummary')" id="nav-adminDailySummary" class="hidden px-3 py-2 rounded-lg transition text-amber-200 hover:text-white cursor-pointer">📋 สรุปรายงานรายวัน</button>
                     <button onclick="switchTab('dashboard')" id="nav-dashboard" class="px-3 py-2 rounded-lg transition text-indigo-200 hover:text-white cursor-pointer">📊 แดชบอร์ดสรุป</button>
                     <button onclick="switchTab('evaluation')" id="nav-evaluation" class="px-3 py-2 rounded-lg transition text-indigo-200 hover:text-white cursor-pointer">📝 สรุปผลงานรายเดือน</button>
                     <button onclick="switchTab('matrix')" id="nav-matrix" class="px-3 py-2 rounded-lg transition text-indigo-200 hover:text-white cursor-pointer">⚙️ จัดการ KPI Matrix</button>
@@ -78,13 +79,6 @@
                     </div>
                 </div>
 
-                <div id="adminTaskActionBar" class="flex justify-between items-center mb-3 hidden">
-                    <span class="text-xs font-bold text-slate-600">รายการภาระงานประจำวัน (โหมดแอดมินแก้ไขได้):</span>
-                    <button onclick="addNewTaskRow()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition flex items-center gap-1 cursor-pointer shadow-xs">
-                        ➕ เพิ่มหัวข้องานใหม่
-                    </button>
-                </div>
-
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse text-xs">
                         <thead>
@@ -95,7 +89,6 @@
                                 <th class="px-4 py-3 text-center w-36 bg-indigo-700">เสร็จภายในช่วงเวลา</th>
                                 <th class="px-4 py-3 text-center w-32">สถานะงาน</th>
                                 <th class="px-4 py-3">หมายเหตุ / ปัญหาที่พบ</th>
-                                <th id="adminColHeader" class="px-2 py-3 text-center w-12 hidden">จัดการ</th>
                             </tr>
                         </thead>
                         <tbody id="dailyFormBody" class="divide-y divide-slate-100"></tbody>
@@ -103,7 +96,7 @@
                 </div>
 
                 <div class="mt-6 flex flex-col md:flex-row justify-between items-center gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
-                    <p class="text-xs text-amber-700 font-medium">🔒 * ระบบไม่อนุญาตให้กรอกหรือแก้ไขข้อมูลย้อนหลังเกิน 1 วัน</p>
+                    <p class="text-xs text-amber-700 font-medium">🔒 * พนักงานทั่วไปกรอกหรือแก้ไขได้เฉพาะวันนี้และย้อนหลัง 1 วัน (แอดมินดูและแก้ไขได้ทุกวัน)</p>
                     <button onclick="saveDailyLog()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-2.5 rounded-xl shadow-xs transition text-xs flex items-center gap-2 cursor-pointer">
                         💾 บันทึกข้อมูลการทำงานประจำวัน
                     </button>
@@ -129,12 +122,63 @@
             </div>
         </section>
 
+        <!-- TAB 1.5: ADMIN DAILY REPORTS SUMMARY -->
+        <section id="tab-adminDailySummary" class="hidden space-y-6">
+            <div class="bg-white p-6 rounded-2xl shadow-xs border border-slate-200/80">
+                <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 border-b border-slate-100 pb-4 mb-6">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-800">📋 สรุปการบันทึกรายงานประจำวันของพนักงาน</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">มุมมองเฉพาะแอดมิน สำหรับตรวจสอบการส่งรายงานและรายละเอียดของพนักงานแต่ละคน</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3 bg-indigo-50 p-3 rounded-xl border border-indigo-200">
+                        <div class="flex items-center gap-2">
+                            <label class="text-xs font-bold text-indigo-900">วันที่:</label>
+                            <input type="date" id="summaryDailyDate" onchange="renderAdminDailySummary()" class="bg-white border border-indigo-300 text-slate-800 text-xs font-semibold rounded-lg px-3 py-1.5 outline-none cursor-pointer">
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <label class="text-xs font-bold text-indigo-900">พนักงาน:</label>
+                            <select id="summaryDailyEmp" onchange="renderAdminDailySummary()" class="bg-white border border-indigo-300 text-slate-800 text-xs font-semibold rounded-lg px-3 py-1.5 outline-none cursor-pointer">
+                                <option value="all">พนักงานทั้งหมด (4 ท่าน)</option>
+                                <option value="หมิว">หมิว</option>
+                                <option value="เฟิน">เฟิน</option>
+                                <option value="หมิง">หมิง</option>
+                                <option value="วาวา">วาวา</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6" id="adminDailyOverviewCards"></div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700 uppercase text-[11px]">
+                                <th class="px-4 py-3">พนักงาน</th>
+                                <th class="px-4 py-3 text-center">สถานะการส่ง</th>
+                                <th class="px-4 py-3 text-center">ติ๊กเสร็จ</th>
+                                <th class="px-4 py-3 text-center">ค่าเฉลี่ย (%)</th>
+                                <th class="px-4 py-3 text-center">ล่าช้า / มีปัญหา</th>
+                                <th class="px-4 py-3 text-center">เปิดดู/แก้ไข</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminDailyStaffTableBody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl shadow-xs border border-slate-200/80">
+                <h3 class="text-base font-bold text-slate-800 mb-4">🔎 รายละเอียดหัวข้องานรายบุคคลประจำวันที่เลือก</h3>
+                <div id="adminDailyDetailsContainer" class="space-y-5"></div>
+            </div>
+        </section>
+
         <!-- TAB 2: DASHBOARD -->
         <section id="tab-dashboard" class="hidden space-y-6">
             <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-6 rounded-2xl shadow-xs border border-slate-200/80">
                 <div>
                     <h2 class="text-xl font-bold text-slate-800">สรุปผลการประเมินประจำเดือน</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">ภาพรวมคะแนน KPI ของพนักงานแผนก Planning ทั้ง 4 ท่าน</p>
+                    <p class="text-xs text-slate-500 mt-0.5">ลิงก์คะแนนจากสรุปผลงานรายเดือน และดึงค่าเฉลี่ยจากการบันทึกรายวันอัตโนมัติเมื่อยังไม่มีผลสรุป</p>
                 </div>
                 <div class="flex items-center gap-3">
                     <label class="text-xs font-semibold text-slate-600">รอบเดือน/ปี:</label>
@@ -154,6 +198,7 @@
                             <tr class="bg-slate-50 text-slate-600 uppercase text-[10px]">
                                 <th class="px-6 py-3">พนักงาน</th>
                                 <th class="px-6 py-3">รอบเดือน/ปี</th>
+                                <th class="px-6 py-3 text-center">เฉลี่ยรายวัน (%)</th>
                                 <th class="px-6 py-3 text-center">คะแนนรวม (เต็ม 100)</th>
                                 <th class="px-6 py-3 text-center">ระดับผลประเมิน</th>
                                 <th class="px-6 py-3 text-center">จัดการ</th>
@@ -171,8 +216,11 @@
                 <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6 border-b border-slate-100 pb-4">
                     <div>
                         <h2 class="text-xl font-bold text-slate-800">📝 สรุปผลงานรายเดือน</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">บันทึกผลจริง (%) สรุปภาพรวมประจำเดือนของพนักงาน</p>
+                        <p class="text-xs text-slate-500 mt-0.5">ลิงก์ค่าเฉลี่ยจากการบันทึกงานรายวันของเดือนที่เลือกมาเป็นผลจริง (%) ให้อัตโนมัติ</p>
                     </div>
+                    <button onclick="applyDailyAverageToEvaluation(true)" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-semibold px-3.5 py-2 rounded-xl text-xs transition cursor-pointer">
+                        ⚡ ดึงค่าเฉลี่ยจากรายวันลงช่องผลจริง
+                    </button>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200/60 mb-6">
@@ -330,6 +378,7 @@
         const API_URL = "https://script.google.com/macros/s/AKfycbwYPvK_QWB03G7vfOb3vRu6JWeMxUR-Pdf4ufD-o2ptc1zxWI5vVITEjX9hUI02rgl2/exec";
         let isAdmin = localStorage.getItem('planning_is_admin') === 'true';
         const ADMIN_SECRET_CODE = "admin1234";
+        const EMPLOYEES = ['หมิว', 'เฟิน', 'หมิง', 'วาวา'];
 
         let dailyTaskTemplates = {
             "หมิว": [
@@ -409,6 +458,15 @@
         let evaluations = {};
         let dailyLogs = {};
 
+        function getLocalDateStr(offsetDays = 0) {
+            const d = new Date();
+            d.setDate(d.getDate() + offsetDays);
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
         function parseEndTime(timeStr) {
             if (!timeStr) return { hour: 23, minute: 59 };
             let parts = timeStr.split('-');
@@ -424,7 +482,7 @@
 
         function isPastScheduledTime(timeStr, dateStr) {
             const now = new Date();
-            const todayStr = now.toISOString().split('T')[0];
+            const todayStr = getLocalDateStr(0);
             if (dateStr < todayStr) return true;
             if (dateStr > todayStr) return false;
             const deadline = parseEndTime(timeStr);
@@ -440,7 +498,11 @@
             const noteInput = row.querySelector('.daily-note');
 
             if (checkboxEl.checked) {
-                if (labelEl) labelEl.innerText = "เสร็จ (100%)";
+                if (labelEl) {
+                    labelEl.innerText = "เสร็จ (100%)";
+                    labelEl.classList.remove('text-slate-500');
+                    labelEl.classList.add('text-emerald-700');
+                }
                 const late = isPastScheduledTime(timeStr, dateStr);
                 if (late && statusSelect.value === 'เรียบร้อย') {
                     statusSelect.value = 'มีปัญหา/ล่าช้า';
@@ -449,7 +511,11 @@
                     statusSelect.value = 'เรียบร้อย';
                 }
             } else {
-                if (labelEl) labelEl.innerText = "ยังไม่เสร็จ (0%)";
+                if (labelEl) {
+                    labelEl.innerText = "ยังไม่เสร็จ (0%)";
+                    labelEl.classList.remove('text-emerald-700');
+                    labelEl.classList.add('text-slate-500');
+                }
                 if (isPastScheduledTime(timeStr, dateStr)) {
                     statusSelect.value = 'มีปัญหา/ล่าช้า';
                     if (!noteInput.value) noteInput.value = 'ระบบตั้งให้อัตโนมัติ: เลยเวลาตามกำหนด';
@@ -465,6 +531,79 @@
             } else {
                 selectEl.classList.remove('text-rose-600', 'font-bold');
             }
+        }
+
+        function getDayStats(emp, dateStr) {
+            const key = `${emp}_${dateStr}`;
+            const log = dailyLogs[key];
+            const templates = dailyTaskTemplates[emp] || [];
+            const totalTasks = templates.length;
+
+            if (!log || Object.keys(log).length === 0) {
+                return {
+                    hasLog: false,
+                    checkedCount: 0,
+                    totalTasks: totalTasks,
+                    avgPercent: null,
+                    issueCount: 0,
+                    entries: []
+                };
+            }
+
+            let checkedCount = 0;
+            let issueCount = 0;
+            let entries = [];
+
+            templates.forEach(t => {
+                const item = log[t.task] || { completed: false, actual: '0', status: 'เรียบร้อย', note: '' };
+                const done = item.completed === true || parseFloat(item.actual) >= 100;
+                if (done) checkedCount++;
+                if (item.status === 'มีปัญหา/ล่าช้า' || item.status === 'ไม่ได้ทำ/ติดงานอื่น') issueCount++;
+                entries.push({
+                    time: t.time,
+                    task: t.task,
+                    freq: t.freq,
+                    done: done,
+                    status: item.status || 'เรียบร้อย',
+                    note: item.note || ''
+                });
+            });
+
+            const avgPercent = totalTasks > 0 ? Math.round((checkedCount / totalTasks) * 1000) / 10 : 0;
+            return {
+                hasLog: true,
+                checkedCount: checkedCount,
+                totalTasks: totalTasks,
+                avgPercent: avgPercent,
+                issueCount: issueCount,
+                entries: entries
+            };
+        }
+
+        function getMonthlyDailyAverage(emp, periodStr) {
+            if (!periodStr) return null;
+            const matchingKeys = Object.keys(dailyLogs).filter(k => {
+                const parts = k.split('_');
+                const name = parts[0];
+                const datePart = parts.slice(1).join('_');
+                return name === emp && datePart.startsWith(periodStr);
+            });
+
+            if (matchingKeys.length === 0) return null;
+
+            let sumAvg = 0;
+            let validDays = 0;
+            matchingKeys.forEach(k => {
+                const parts = k.split('_');
+                const datePart = parts.slice(1).join('_');
+                const stats = getDayStats(emp, datePart);
+                if (stats.hasLog && stats.avgPercent !== null) {
+                    sumAvg += stats.avgPercent;
+                    validDays++;
+                }
+            });
+
+            return validDays > 0 ? Math.round((sumAvg / validDays) * 10) / 10 : null;
         }
 
         async function fetchSheetData(manual = false) {
@@ -519,6 +658,8 @@
             loadDailyForm();
             renderMatrixTable();
             updateDashboard();
+            loadEvaluationForm();
+            if (isAdmin) renderAdminDailySummary();
         }
 
         async function syncDataToSheet(actionType, payload) {
@@ -544,7 +685,9 @@
                 if (confirm('คุณต้องการออกจากระบบแอดมินใช่หรือไม่?')) {
                     isAdmin = false;
                     localStorage.setItem('planning_is_admin', 'false');
+                    setDateLimits();
                     updateAuthUI();
+                    switchTab('daily');
                 }
             } else {
                 const modal = document.getElementById('authModal');
@@ -569,7 +712,9 @@
                 isAdmin = true;
                 localStorage.setItem('planning_is_admin', 'true');
                 closeAuthModal();
+                setDateLimits();
                 updateAuthUI();
+                renderAdminDailySummary();
             } else {
                 alert('❌ รหัสผ่านแอดมินไม่ถูกต้อง!');
             }
@@ -579,8 +724,7 @@
             const indicator = document.getElementById('authIndicator');
             const authText = document.getElementById('authText');
             const authBtn = document.getElementById('authBtn');
-            const adminTaskActionBar = document.getElementById('adminTaskActionBar');
-            const adminColHeader = document.getElementById('adminColHeader');
+            const adminDailyNav = document.getElementById('nav-adminDailySummary');
             const addKpiBtn = document.getElementById('addKpiBtn');
             const matrixActionHeader = document.getElementById('matrixActionHeader');
 
@@ -588,16 +732,14 @@
                 if (indicator) indicator.className = "w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse";
                 if (authText) authText.innerText = "แอดมิน (ผู้ดูแลระบบ)";
                 if (authBtn) authBtn.innerText = "🔒 ออกจากระบบ";
-                if (adminTaskActionBar) adminTaskActionBar.classList.remove('hidden');
-                if (adminColHeader) adminColHeader.classList.remove('hidden');
+                if (adminDailyNav) adminDailyNav.classList.remove('hidden');
                 if (addKpiBtn) addKpiBtn.classList.remove('hidden');
                 if (matrixActionHeader) matrixActionHeader.classList.remove('hidden');
             } else {
                 if (indicator) indicator.className = "w-2.5 h-2.5 rounded-full bg-amber-400";
                 if (authText) authText.innerText = "โหมดพนักงานทั่วไป";
                 if (authBtn) authBtn.innerText = "🔓 เข้าสู่ระบบแอดมิน";
-                if (adminTaskActionBar) adminTaskActionBar.classList.add('hidden');
-                if (adminColHeader) adminColHeader.classList.add('hidden');
+                if (adminDailyNav) adminDailyNav.classList.add('hidden');
                 if (addKpiBtn) addKpiBtn.classList.add('hidden');
                 if (matrixActionHeader) matrixActionHeader.classList.add('hidden');
             }
@@ -607,17 +749,23 @@
                 const activeTab = activeSection.id.replace('tab-', '');
                 if (activeTab === 'daily') loadDailyForm();
                 if (activeTab === 'matrix') renderMatrixTable();
+                if (activeTab === 'adminDailySummary' && isAdmin) renderAdminDailySummary();
             }
         }
 
         function switchTab(tabId) {
-            ['daily', 'dashboard', 'evaluation', 'matrix'].forEach(t => {
+            if (tabId === 'adminDailySummary' && !isAdmin) {
+                alert('🔒 เฉพาะผู้ดูแลระบบ (แอดมิน) เท่านั้นที่เข้าดูหน้าสรุปรายงานรายวันของพนักงานได้');
+                tabId = 'daily';
+            }
+
+            ['daily', 'adminDailySummary', 'dashboard', 'evaluation', 'matrix'].forEach(t => {
                 const el = document.getElementById(`tab-${t}`);
                 const nav = document.getElementById(`nav-${t}`);
                 if(el) el.classList.add('hidden');
                 if(nav) {
                     nav.classList.remove('bg-white', 'text-indigo-700', 'shadow-xs', 'font-semibold');
-                    nav.classList.add('text-indigo-200');
+                    nav.classList.add(t === 'adminDailySummary' ? 'text-amber-200' : 'text-indigo-200');
                 }
             });
             const targetTab = document.getElementById(`tab-${tabId}`);
@@ -625,24 +773,33 @@
             if(targetTab) targetTab.classList.remove('hidden');
             if(targetNav) {
                 targetNav.classList.add('bg-white', 'text-indigo-700', 'shadow-xs', 'font-semibold');
-                targetNav.classList.remove('text-indigo-200');
+                targetNav.classList.remove('text-indigo-200', 'text-amber-200');
             }
 
             if (tabId === 'daily') loadDailyForm();
+            if (tabId === 'adminDailySummary') renderAdminDailySummary();
             if (tabId === 'dashboard') updateDashboard();
             if (tabId === 'evaluation') loadEvaluationForm();
             if (tabId === 'matrix') renderMatrixTable();
         }
 
         function setDateLimits() {
-            const today = new Date();
-            const yesterday = new Date(today);
-            yesterday.setDate(today.getDate() - 1);
-            const todayStr = today.toISOString().split('T')[0];
-            const yesterdayStr = yesterday.toISOString().split('T')[0];
-
+            const todayStr = getLocalDateStr(0);
+            const yesterdayStr = getLocalDateStr(-1);
             const dateInput = document.getElementById('dailyDate');
-            if (dateInput) {
+            const summaryDateInput = document.getElementById('summaryDailyDate');
+
+            if (summaryDateInput && !summaryDateInput.value) {
+                summaryDateInput.value = todayStr;
+            }
+
+            if (!dateInput) return;
+
+            if (isAdmin) {
+                dateInput.removeAttribute('min');
+                dateInput.removeAttribute('max');
+                if (!dateInput.value) dateInput.value = todayStr;
+            } else {
                 dateInput.min = yesterdayStr;
                 dateInput.max = todayStr;
                 if (!dateInput.value || dateInput.value < yesterdayStr || dateInput.value > todayStr) {
@@ -652,26 +809,32 @@
         }
 
         function validateAndLoadDailyDate() {
-            const today = new Date();
-            const yesterday = new Date(today);
-            yesterday.setDate(today.getDate() - 1);
-            const todayStr = today.toISOString().split('T')[0];
-            const yesterdayStr = yesterday.toISOString().split('T')[0];
-            const selectedDate = document.getElementById('dailyDate').value;
+            const todayStr = getLocalDateStr(0);
+            const yesterdayStr = getLocalDateStr(-1);
+            const dateInput = document.getElementById('dailyDate');
+            const selectedDate = dateInput.value;
 
-            if (selectedDate < yesterdayStr) {
-                alert('🔒 ไม่อนุญาตให้กรอกหรือแก้ไขข้อมูลย้อนหลังเกิน 1 วัน');
-                document.getElementById('dailyDate').value = todayStr;
-            } else if (selectedDate > todayStr) {
-                alert('⚠️ ไม่สามารถเลือกวันที่ล่วงหน้าได้');
-                document.getElementById('dailyDate').value = todayStr;
+            if (!selectedDate) {
+                dateInput.value = todayStr;
+                loadDailyForm();
+                return;
+            }
+
+            if (!isAdmin) {
+                if (selectedDate < yesterdayStr) {
+                    alert('🔒 ไม่อนุญาตให้กรอกหรือแก้ไขข้อมูลย้อนหลังเกิน 1 วัน');
+                    dateInput.value = todayStr;
+                } else if (selectedDate > todayStr) {
+                    alert('⚠️ ไม่สามารถเลือกวันที่ล่วงหน้าได้');
+                    dateInput.value = todayStr;
+                }
             }
             loadDailyForm();
         }
 
         function loadDailyForm() {
             const user = document.getElementById('dailyUser').value;
-            const date = document.getElementById('dailyDate').value;
+            const date = document.getElementById('dailyDate').value || getLocalDateStr(0);
             const key = `${user}_${date}`;
             const savedData = dailyLogs[key] || {};
 
@@ -681,11 +844,9 @@
             tbody.innerHTML = '';
 
             if (tasks.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" class="text-center py-6 text-slate-400">ยังไม่มีรายการงานประจำวัน</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center py-6 text-slate-400">ยังไม่มีรายการงานประจำวัน</td></tr>`;
                 return;
             }
-
-            const pastDeadlineDefault = isPastScheduledTime;
 
             tasks.forEach((t, index) => {
                 let item = savedData[t.task];
@@ -697,7 +858,7 @@
                     isChecked = item.completed === true || parseFloat(item.actual) >= 100;
                     statusVal = item.status || (isChecked ? 'เรียบร้อย' : 'มีปัญหา/ล่าช้า');
                     noteVal = item.note || '';
-                } else if (pastDeadlineDefault(t.time, date)) {
+                } else if (isPastScheduledTime(t.time, date)) {
                     isChecked = false;
                     statusVal = 'มีปัญหา/ล่าช้า';
                     noteVal = 'ระบบตั้งให้อัตโนมัติ: เลยเวลาตามกำหนด';
@@ -734,11 +895,8 @@
 
         function saveDailyLog() {
             const user = document.getElementById('dailyUser').value;
-            const date = document.getElementById('dailyDate').value;
-            const today = new Date();
-            const yesterday = new Date(today);
-            yesterday.setDate(today.getDate() - 1);
-            const yesterdayStr = yesterday.toISOString().split('T')[0];
+            const date = document.getElementById('dailyDate').value || getLocalDateStr(0);
+            const yesterdayStr = getLocalDateStr(-1);
 
             if (!isAdmin && date < yesterdayStr) {
                 alert('🔒 ไม่สามารถบันทึกข้อมูลย้อนหลังเกิน 1 วันได้');
@@ -765,6 +923,7 @@
             alert(`บันทึกข้อมูลการทำงานประจำวันที่ ${date} ของคุณ${user} เรียบร้อยแล้ว!`);
             loadDailyHistory();
             updateDashboard();
+            if (isAdmin) renderAdminDailySummary();
         }
 
         function loadDailyHistory() {
@@ -773,10 +932,7 @@
             if (!tbody) return;
             tbody.innerHTML = '';
 
-            const today = new Date();
-            const yesterday = new Date(today);
-            yesterday.setDate(today.getDate() - 1);
-            const yesterdayStr = yesterday.toISOString().split('T')[0];
+            const yesterdayStr = getLocalDateStr(-1);
 
             const userKeys = Object.keys(dailyLogs).filter(k => k.startsWith(`${user}_`)).sort().reverse();
             if (userKeys.length === 0) {
@@ -785,40 +941,146 @@
             }
 
             userKeys.forEach(key => {
-                const [emp, date] = key.split('_');
-                const log = dailyLogs[key];
-                const tasks = Object.keys(log);
-
-                let totalActual = 0;
-                let checkedCount = 0;
-                tasks.forEach(t => {
-                    const done = log[t].completed === true || parseFloat(log[t].actual) >= 100;
-                    if (done) {
-                        checkedCount++;
-                        totalActual += 100;
-                    }
-                });
-
-                const avgActual = tasks.length > 0 ? (totalActual / tasks.length).toFixed(1) : '0.0';
-                const isEditable = isAdmin || (date >= yesterdayStr);
+                const parts = key.split('_');
+                const emp = parts[0];
+                const date = parts.slice(1).join('_');
+                const stats = getDayStats(emp, date);
+                const canAccess = isAdmin || (date >= yesterdayStr);
 
                 tbody.innerHTML += `
                     <tr class="hover:bg-slate-50">
-                        <td class="px-4 py-2 font-medium text-slate-800">${date} ${!isEditable ? '<span class="text-[10px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded font-normal">🔒 ล็อกแล้ว</span>' : ''}</td>
+                        <td class="px-4 py-2 font-medium text-slate-800">${date} ${!canAccess ? '<span class="text-[10px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded font-normal">🔒 ล็อกแล้ว</span>' : ''}</td>
                         <td class="px-4 py-2">${emp}</td>
-                        <td class="px-4 py-2 text-center">${checkedCount} / ${tasks.length} หัวข้อ</td>
-                        <td class="px-4 py-2 text-center font-bold text-indigo-600">${avgActual}%</td>
+                        <td class="px-4 py-2 text-center">${stats.checkedCount} / ${stats.totalTasks} หัวข้อ</td>
+                        <td class="px-4 py-2 text-center font-bold text-indigo-600">${stats.avgPercent !== null ? stats.avgPercent : '0.0'}%</td>
                         <td class="px-4 py-2 text-center">
-                            ${isEditable ? `<button onclick="editDailyLog('${date}')" class="text-indigo-600 hover:text-indigo-800 bg-indigo-50 px-2.5 py-1 rounded-md text-[11px] cursor-pointer">✏️ ดู/แก้ไข</button>` : `<span class="text-slate-400 text-[11px]">ล็อกแล้ว</span>`}
+                            ${canAccess ? `<button onclick="editDailyLog('${emp}', '${date}')" class="text-indigo-600 hover:text-indigo-800 bg-indigo-50 px-2.5 py-1 rounded-md text-[11px] cursor-pointer">✏️ ดู/แก้ไข</button>` : `<span class="text-slate-400 text-[11px]">ล็อกแล้ว</span>`}
                         </td>
                     </tr>
                 `;
             });
         }
 
-        function editDailyLog(dateStr) {
+        function editDailyLog(emp, dateStr) {
+            if (emp) document.getElementById('dailyUser').value = emp;
             document.getElementById('dailyDate').value = dateStr;
+            switchTab('daily');
             validateAndLoadDailyDate();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderAdminDailySummary() {
+            if (!isAdmin) return;
+            const dateInput = document.getElementById('summaryDailyDate');
+            const selectedDate = (dateInput && dateInput.value) ? dateInput.value : getLocalDateStr(0);
+            const filterEmp = document.getElementById('summaryDailyEmp').value;
+
+            const targets = filterEmp === 'all' ? EMPLOYEES : [filterEmp];
+            let submittedCount = 0;
+            let totalIssues = 0;
+            let sumAvg = 0;
+            let avgCount = 0;
+
+            const tbody = document.getElementById('adminDailyStaffTableBody');
+            const detailsContainer = document.getElementById('adminDailyDetailsContainer');
+            if (!tbody || !detailsContainer) return;
+
+            tbody.innerHTML = '';
+            detailsContainer.innerHTML = '';
+
+            EMPLOYEES.forEach(emp => {
+                const st = getDayStats(emp, selectedDate);
+                if (st.hasLog) submittedCount++;
+                totalIssues += st.issueCount;
+                if (st.avgPercent !== null) {
+                    sumAvg += st.avgPercent;
+                    avgCount++;
+                }
+            });
+
+            const overviewCards = document.getElementById('adminDailyOverviewCards');
+            if (overviewCards) {
+                const deptAvg = avgCount > 0 ? (sumAvg / avgCount).toFixed(1) : '0.0';
+                overviewCards.innerHTML = `
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+                        <p class="text-[11px] font-bold text-slate-400 uppercase">วันที่ตรวจสอบ</p>
+                        <h4 class="text-lg font-bold text-slate-800 mt-1">${selectedDate}</h4>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+                        <p class="text-[11px] font-bold text-slate-400 uppercase">พนักงานที่กดบันทึกแล้ว</p>
+                        <h4 class="text-2xl font-extrabold text-emerald-700 mt-1">${submittedCount} <span class="text-xs text-slate-400 font-normal">/ 4 ท่าน</span></h4>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+                        <p class="text-[11px] font-bold text-slate-400 uppercase">เฉลี่ยการติ๊กเสร็จวันนั้น</p>
+                        <h4 class="text-2xl font-extrabold text-indigo-700 mt-1">${deptAvg}%</h4>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+                        <p class="text-[11px] font-bold text-slate-400 uppercase">รายการล่าช้า/มีปัญหา</p>
+                        <h4 class="text-2xl font-extrabold text-rose-600 mt-1">${totalIssues} <span class="text-xs text-slate-400 font-normal">รายการ</span></h4>
+                    </div>
+                `;
+            }
+
+            targets.forEach(emp => {
+                const st = getDayStats(emp, selectedDate);
+                const statusBadge = st.hasLog
+                    ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700">✅ บันทึกแล้ว</span>`
+                    : `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700">⏳ ยังไม่บันทึก</span>`;
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50">
+                        <td class="px-4 py-3 font-bold text-slate-800">${emp}</td>
+                        <td class="px-4 py-3 text-center">${statusBadge}</td>
+                        <td class="px-4 py-3 text-center font-semibold">${st.checkedCount} / ${st.totalTasks}</td>
+                        <td class="px-4 py-3 text-center font-bold text-indigo-700">${st.avgPercent !== null ? st.avgPercent + '%' : '-'}</td>
+                        <td class="px-4 py-3 text-center font-bold ${st.issueCount > 0 ? 'text-rose-600' : 'text-slate-500'}">${st.issueCount}</td>
+                        <td class="px-4 py-3 text-center">
+                            <button onclick="editDailyLog('${emp}', '${selectedDate}')" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-3 py-1 rounded-lg text-[11px] font-semibold cursor-pointer">✏️ ดู/แก้ไข</button>
+                        </td>
+                    </tr>
+                `;
+
+                let rowsHtml = '';
+                if (!st.hasLog) {
+                    rowsHtml = `<tr><td colspan="5" class="text-center py-4 text-slate-400">ยังไม่มีข้อมูลการบันทึกของ ${emp} ในวันที่ ${selectedDate}</td></tr>`;
+                } else {
+                    st.entries.forEach(en => {
+                        const isIssue = en.status === 'มีปัญหา/ล่าช้า' || en.status === 'ไม่ได้ทำ/ติดงานอื่น';
+                        rowsHtml += `
+                            <tr class="hover:bg-slate-50">
+                                <td class="px-3 py-2 text-center font-semibold text-indigo-700 w-28">${en.time}</td>
+                                <td class="px-3 py-2 text-slate-800">${en.task}</td>
+                                <td class="px-3 py-2 text-center w-28">${en.done ? '<span class="text-emerald-700 font-bold">✓ เสร็จ</span>' : '<span class="text-slate-400">✗ ไม่เสร็จ</span>'}</td>
+                                <td class="px-3 py-2 text-center w-32 ${isIssue ? 'text-rose-600 font-bold' : 'text-slate-700'}">${en.status}</td>
+                                <td class="px-3 py-2 text-slate-600">${en.note || '-'}</td>
+                            </tr>
+                        `;
+                    });
+                }
+
+                detailsContainer.innerHTML += `
+                    <div class="border border-slate-200 rounded-xl overflow-hidden">
+                        <div class="bg-slate-50 px-4 py-2.5 flex justify-between items-center border-b border-slate-200">
+                            <span class="font-bold text-slate-800 text-xs">👤 ${emp} — เสร็จ ${st.checkedCount}/${st.totalTasks} รายการ (${st.avgPercent !== null ? st.avgPercent + '%' : '0.0%'})</span>
+                            <button onclick="editDailyLog('${emp}', '${selectedDate}')" class="text-[11px] text-indigo-600 font-semibold hover:underline cursor-pointer">แก้ไขรายการของ ${emp}</button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="bg-white text-slate-500 border-b border-slate-100 text-[10px] uppercase">
+                                        <th class="px-3 py-2 text-center">เวลา</th>
+                                        <th class="px-3 py-2">หัวข้องาน</th>
+                                        <th class="px-3 py-2 text-center">ผลติ๊ก</th>
+                                        <th class="px-3 py-2 text-center">สถานะ</th>
+                                        <th class="px-3 py-2">หมายเหตุ</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">${rowsHtml}</tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            });
         }
 
         function renderMatrixTable() {
@@ -902,7 +1164,9 @@
 
         function calculateScore(actual, target, weight) {
             if (actual === '' || actual === null || isNaN(actual)) return null;
-            let score = Math.min((parseFloat(actual) / target), 1.0) * weight;
+            const safeTarget = parseFloat(target) || 100;
+            const safeWeight = parseFloat(weight) || 0;
+            let score = Math.min((parseFloat(actual) / safeTarget), 1.0) * safeWeight;
             return Math.round(score * 100) / 100;
         }
 
@@ -916,14 +1180,14 @@
 
         function updateDashboard() {
             const period = document.getElementById('filterPeriod').value;
-            const employees = ['หมิว', 'เฟิน', 'หมิง', 'วาวา'];
             let summaryData = [];
             let totalDeptScore = 0;
             let evaluatedCount = 0;
 
-            employees.forEach(emp => {
+            EMPLOYEES.forEach(emp => {
                 const key = `${emp}_${period}`;
                 const evalRecord = evaluations[key];
+                const dailyAvg = getMonthlyDailyAverage(emp, period);
                 let empScore = null;
 
                 if (evalRecord && evalRecord.items) {
@@ -938,11 +1202,27 @@
                     });
                     if (hasVal) {
                         empScore = Math.round(sum * 100) / 100;
-                        totalDeptScore += empScore;
-                        evaluatedCount++;
                     }
                 }
-                summaryData.push({ employee: emp, score: empScore, period: period });
+
+                if (empScore === null && dailyAvg !== null) {
+                    const kpis = kpiMatrix.filter(k => k.employee === emp);
+                    if (kpis.length > 0) {
+                        let sum = 0;
+                        kpis.forEach(kpi => {
+                            let s = calculateScore(dailyAvg, kpi.target, kpi.weight);
+                            if (s !== null) sum += s;
+                        });
+                        empScore = Math.round(sum * 100) / 100;
+                    }
+                }
+
+                if (empScore !== null) {
+                    totalDeptScore += empScore;
+                    evaluatedCount++;
+                }
+
+                summaryData.push({ employee: emp, dailyAvg: dailyAvg, score: empScore, period: period });
             });
 
             const avgScore = evaluatedCount > 0 ? (totalDeptScore / evaluatedCount).toFixed(2) : '0.00';
@@ -954,7 +1234,7 @@
                         <h4 class="text-2xl font-extrabold text-indigo-700 mt-1">${avgScore} <span class="text-xs text-slate-400 font-normal">/ 100</span></h4>
                     </div>
                     <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-200/80">
-                        <p class="text-[11px] font-bold text-slate-400 uppercase">ประเมินแล้ว</p>
+                        <p class="text-[11px] font-bold text-slate-400 uppercase">มีข้อมูลสรุป/รายวันแล้ว</p>
                         <h4 class="text-2xl font-extrabold text-slate-800 mt-1">${evaluatedCount} <span class="text-xs text-slate-400 font-normal">/ 4 ท่าน</span></h4>
                     </div>
                     <div class="bg-white p-5 rounded-2xl shadow-xs border border-slate-200/80">
@@ -973,6 +1253,7 @@
                     <tr class="hover:bg-slate-50">
                         <td class="px-6 py-3.5 font-semibold text-slate-800">${item.employee}</td>
                         <td class="px-6 py-3.5 text-slate-600">${item.period}</td>
+                        <td class="px-6 py-3.5 text-center font-semibold text-indigo-600">${item.dailyAvg !== null ? item.dailyAvg + '%' : '-'}</td>
                         <td class="px-6 py-3.5 text-center font-bold text-slate-800">${item.score !== null ? item.score : '-'}</td>
                         <td class="px-6 py-3.5 text-center"><span class="px-3 py-1 text-xs rounded-full ${grade.color}">${grade.text}</span></td>
                         <td class="px-6 py-3.5 text-center">
@@ -994,6 +1275,7 @@
             const period = document.getElementById('evalPeriod').value;
             const key = `${emp}_${period}`;
             const evalRecord = evaluations[key] || { items: [] };
+            const dailyAvg = getMonthlyDailyAverage(emp, period);
 
             const kpis = kpiMatrix.filter(k => k.employee === emp);
             const tbody = document.getElementById('evaluationTableBody');
@@ -1002,7 +1284,9 @@
 
             kpis.forEach(kpi => {
                 let savedItem = evalRecord.items ? evalRecord.items.find(i => i.topic === kpi.topic) : null;
-                let actualVal = savedItem ? savedItem.actual : '';
+                let actualVal = savedItem && savedItem.actual !== '' && savedItem.actual !== null
+                    ? savedItem.actual
+                    : (dailyAvg !== null ? dailyAvg : '');
                 let remarkVal = savedItem ? savedItem.remark : '';
                 let score = calculateScore(actualVal, kpi.target, kpi.weight);
 
@@ -1013,7 +1297,7 @@
                         <td class="px-3 py-3 text-center text-indigo-600 font-bold">${kpi.weight}%</td>
                         <td class="px-3 py-3 text-center text-slate-600">${kpi.target}%</td>
                         <td class="px-4 py-3 text-center bg-indigo-50/30">
-                            <input type="number" min="0" max="100" value="${actualVal}" oninput="recalculateForm()" class="actual-input w-20 text-center bg-white border border-slate-300 rounded-md py-1 text-xs font-bold text-slate-800">
+                            <input type="number" min="0" max="100" step="0.1" value="${actualVal}" oninput="recalculateForm()" class="actual-input w-20 text-center bg-white border border-slate-300 rounded-md py-1 text-xs font-bold text-slate-800">
                         </td>
                         <td class="px-4 py-3 text-center font-bold text-indigo-700 score-cell">${score !== null ? score : '-'}</td>
                         <td class="px-4 py-3">
@@ -1023,6 +1307,23 @@
                 `;
             });
             recalculateForm();
+        }
+
+        function applyDailyAverageToEvaluation(showAlert = false) {
+            const emp = document.getElementById('evalEmployee').value;
+            const period = document.getElementById('evalPeriod').value;
+            const dailyAvg = getMonthlyDailyAverage(emp, period);
+
+            if (dailyAvg === null) {
+                if (showAlert) alert(`ไม่พบข้อมูลการบันทึกงานรายวันของ ${emp} ในเดือน ${period}`);
+                return;
+            }
+
+            document.querySelectorAll('#evaluationTableBody tr .actual-input').forEach(inp => {
+                inp.value = dailyAvg;
+            });
+            recalculateForm();
+            if (showAlert) alert(`ดึงค่าเฉลี่ยรายวัน (${dailyAvg}%) ของ ${emp} ในเดือน ${period} ลงช่องผลจริงเรียบร้อยแล้ว`);
         }
 
         function recalculateForm() {
