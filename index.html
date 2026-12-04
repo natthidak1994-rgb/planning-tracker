@@ -42,6 +42,7 @@
             <div class="max-w-7xl mx-auto px-4 py-1.5 flex justify-center md:justify-start">
                 <nav class="flex flex-wrap gap-1 text-xs font-medium">
                     <button onclick="switchTab('daily')" id="nav-daily" class="px-3 py-2 rounded-lg transition text-indigo-200 hover:text-white cursor-pointer">📅 บันทึกงานรายวัน</button>
+                    <button onclick="switchTab('focus')" id="nav-focus" class="px-3 py-2 rounded-lg transition text-indigo-200 hover:text-white cursor-pointer">🎯 ติดตามงานโฟกัส</button>
                     <button onclick="switchTab('adminDailySummary')" id="nav-adminDailySummary" class="hidden px-3 py-2 rounded-lg transition text-amber-200 hover:text-white cursor-pointer">📋 สรุปรายงานรายวัน</button>
                     <button onclick="switchTab('dashboard')" id="nav-dashboard" class="px-3 py-2 rounded-lg transition text-indigo-200 hover:text-white cursor-pointer">📊 แดชบอร์ดสรุป</button>
                     <button onclick="switchTab('evaluation')" id="nav-evaluation" class="px-3 py-2 rounded-lg transition text-indigo-200 hover:text-white cursor-pointer">📝 สรุปผลงานรายเดือน</button>
@@ -112,6 +113,35 @@
                     </table>
                 </div>
 
+                <!-- Follow-up / Carry-over Tasks Section -->
+                <div class="mt-6 pt-5 border-t border-slate-200">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-3">
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-800">📌 งานที่ต้องติดตาม (ของ <span id="followupEmpName" class="text-indigo-700">หมิว</span>)</h3>
+                            <p class="text-[11px] text-slate-500">เพิ่มรายการงานที่ต้องติดตามและสถานะ — หาก <span class="text-emerald-700 font-semibold">ติ๊กถูกว่าเสร็จแล้ว</span> จะถือว่าปิดงาน หาก <span class="text-rose-600 font-semibold">ยังไม่เสร็จ</span> ระบบจะค้างยกยอดไปในวันถัดไปอัตโนมัติ</p>
+                        </div>
+                        <button type="button" onclick="addFollowupRow()" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-semibold px-3 py-1.5 rounded-lg text-xs transition cursor-pointer">
+                            ➕ เพิ่มงานที่ต้องติดตาม
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700 uppercase text-[10px]">
+                                    <th class="px-3 py-2.5 text-center w-28">เสร็จแล้ว</th>
+                                    <th class="px-4 py-2.5">รายการงานที่ต้องติดตาม</th>
+                                    <th class="px-3 py-2.5 text-center w-36">สถานะงาน</th>
+                                    <th class="px-3 py-2.5 text-center w-32">แหล่งที่มา</th>
+                                    <th class="px-4 py-2.5">หมายเหตุ</th>
+                                    <th class="px-2 py-2.5 text-center w-16">ลบ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="followupTableBody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+
                 <div class="mt-6 flex flex-col md:flex-row justify-between items-center gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
                     <p class="text-xs text-amber-700 font-medium">🔒 * พนักงานทั่วไปกรอกหรือแก้ไขได้เฉพาะวันนี้และย้อนหลัง 1 วัน (แอดมินดูและแก้ไขได้ทุกวัน)</p>
                     <button onclick="saveDailyLog()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-2.5 rounded-xl shadow-xs transition text-xs flex items-center gap-2 cursor-pointer">
@@ -134,6 +164,109 @@
                             </tr>
                         </thead>
                         <tbody id="dailyHistoryBody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 1.2: FOCUS TASKS TRACKER (MATCHING SHEET LAYOUT) -->
+        <section id="tab-focus" class="hidden space-y-6">
+            <div class="bg-white p-6 rounded-2xl shadow-xs border border-slate-200/80">
+                <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 border-b border-slate-100 pb-4 mb-5">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-800">🎯 ติดตามงานโฟกัส (รวมข้อมูลวางแผน / งานประจำวัน)</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">พี่นกเล็กเข้ามากรอกและบันทึกวันเวลาอัตโนมัติ | พนักงานคนอื่นๆ ติ๊ก "รับทราบ" พร้อมบันทึกวันและเวลา | แอดมินดูและแก้ไขได้ทั้งหมด</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="addFocusTaskRow()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-3.5 py-2 rounded-xl text-xs transition cursor-pointer shadow-xs">
+                            ➕ เพิ่มรายการโฟกัส
+                        </button>
+                        <button onclick="saveFocusTasks()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-4 py-2 rounded-xl text-xs transition cursor-pointer shadow-xs">
+                            💾 บันทึกรายการโฟกัส
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Role & Link Box for พี่นกเล็ก and Staff -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-5">
+                    <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 flex flex-col justify-between gap-2 text-xs">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="font-bold text-amber-950">👩‍💼 สิทธิ์ผู้กรอก: พี่นกเล็ก</span>
+                            <span id="noklekSessionBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white text-amber-800 border border-amber-300">ยังไม่ได้เข้าสู่ระบบในนามพี่นกเล็ก</span>
+                        </div>
+                        <div class="text-[11px] text-amber-900 space-y-1">
+                            <div>รหัสเข้าใช้งานพี่นกเล็ก: <strong class="font-mono bg-white px-1.5 py-0.5 rounded border border-amber-300">noklek1234</strong></div>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span>ลิงก์ตรงของพี่นกเล็ก:</span>
+                                <a id="noklekDirectLink" href="?staff=noklek" class="font-mono text-indigo-700 underline break-all">https://natthidak1994-rgb.github.io/planning-tracker/?staff=noklek</a>
+                                <button type="button" onclick="copyNoklekLink()" class="bg-amber-600 hover:bg-amber-700 text-white px-2 py-0.5 rounded text-[10px] font-semibold cursor-pointer">คัดลอกลิงก์</button>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 pt-1">
+                            <button type="button" onclick="openNoklekAuthModal()" id="noklekAuthBtn" class="bg-amber-600 hover:bg-amber-700 text-white font-semibold px-3 py-1 rounded-lg text-[11px] cursor-pointer">🔑 เข้าสู่ระบบเป็นพี่นกเล็ก</button>
+                        </div>
+                    </div>
+
+                    <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200 flex flex-col justify-between gap-2 text-xs">
+                        <div class="font-bold text-indigo-950">✅ การรับทราบงานสำหรับพนักงานคนอื่นๆ</div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <label class="font-semibold text-indigo-900">ผู้กดรับทราบ:</label>
+                            <select id="ackReviewerSelect" onchange="renderFocusTable()" class="bg-white border border-indigo-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800 cursor-pointer">
+                                <option value="หมิว">หมิว</option>
+                                <option value="เฟิน">เฟิน</option>
+                                <option value="หมิง">หมิง</option>
+                                <option value="วาวา">วาวา</option>
+                            </select>
+                            <span class="text-[11px] text-indigo-800">ติ๊กช่อง <strong>รับทราบ</strong> ในแถวที่ต้องการ ระบบจะบันทึกวันและเวลาให้อัตโนมัติ</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filters -->
+                <div class="flex flex-wrap items-center gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 mb-5 text-xs">
+                    <div class="flex items-center gap-2">
+                        <label class="font-semibold text-slate-600">สถานะ:</label>
+                        <select id="focusFilterStatus" onchange="renderFocusTable()" class="bg-white border border-slate-300 rounded-lg px-3 py-1.5 font-medium outline-none cursor-pointer">
+                            <option value="all">ทั้งหมด</option>
+                            <option value="ต้องทำ">ต้องทำ</option>
+                            <option value="เสร็จแล้ว">เสร็จแล้ว</option>
+                        </select>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <label class="font-semibold text-slate-600">เจ้าของงาน / ผู้รับผิดชอบ:</label>
+                        <select id="focusFilterOwner" onchange="renderFocusTable()" class="bg-white border border-slate-300 rounded-lg px-3 py-1.5 font-medium outline-none cursor-pointer">
+                            <option value="all">ทั้งหมด</option>
+                            <option value="แผนกวางแผน">แผนกวางแผน</option>
+                            <option value="พี่นกเล็ก">พี่นกเล็ก</option>
+                            <option value="หมิว">หมิว</option>
+                            <option value="เฟิน">เฟิน</option>
+                            <option value="หมิง">หมิง</option>
+                            <option value="วาวา">วาวา</option>
+                        </select>
+                    </div>
+                    <div class="flex-1 min-w-[200px]">
+                        <input type="text" id="focusSearchText" oninput="renderFocusTable()" placeholder="ค้นหารายละเอียดงาน หรือ ลูกค้า..." class="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs outline-none">
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-indigo-600 text-white text-[11px]">
+                                <th class="px-2.5 py-3 text-center w-28">กำหนดเสร็จ</th>
+                                <th class="px-2.5 py-3 text-center w-28">วันที่</th>
+                                <th class="px-2.5 py-3 text-center w-32">เจ้าของงาน</th>
+                                <th class="px-2.5 py-3 text-center w-28">สถานะงาน</th>
+                                <th class="px-2.5 py-3 text-center w-32">ผู้รับผิดชอบ</th>
+                                <th class="px-2.5 py-3 text-center w-28">สถานะงาน</th>
+                                <th class="px-3 py-3 min-w-[220px]">รายละเอียดงาน</th>
+                                <th class="px-2.5 py-3 w-32">ลูกค้า</th>
+                                <th class="px-2.5 py-3 text-center w-36 bg-indigo-700">รับทราบ & วันเวลา</th>
+                                <th class="px-3 py-3 min-w-[180px]">วันเวลาที่พี่นกเล็กกรอก</th>
+                                <th class="px-2 py-3 text-center w-14">ลบ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="focusTableBody" class="divide-y divide-slate-100"></tbody>
                     </table>
                 </div>
             </div>
@@ -351,6 +484,24 @@
         </div>
     </div>
 
+    <!-- Modal for พี่นกเล็ก Login -->
+    <div id="noklekAuthModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4">
+            <h3 class="text-base font-bold text-slate-800">🔑 เข้าสู่ระบบผู้กรอกงานโฟกัส (พี่นกเล็ก)</h3>
+            <p class="text-xs text-slate-500">กรอกรหัสผ่านของพี่นกเล็กเพื่อบันทึกวันและเวลาที่เข้ามากรอก</p>
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label class="block font-medium text-slate-600 mb-1">รหัสผ่านพี่นกเล็ก</label>
+                    <input type="password" id="noklekPasswordInput" onkeydown="if(event.key==='Enter')verifyNoklekLogin()" class="w-full border border-slate-300 rounded-lg p-2.5 text-xs outline-none focus:ring-2 focus:ring-amber-500" placeholder="กรอกรหัสผ่านพี่นกเล็ก">
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeNoklekAuthModal()" class="px-4 py-2 text-xs bg-slate-100 text-slate-700 rounded-lg hover:bg-slate-200 cursor-pointer">ยกเลิก</button>
+                <button onclick="verifyNoklekLogin()" class="px-4 py-2 text-xs bg-amber-600 text-white rounded-lg hover:bg-amber-700 cursor-pointer font-semibold">เข้าสู่ระบบ</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal for Adding KPI -->
     <div id="kpiModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden flex items-center justify-center p-4 z-50">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
@@ -412,7 +563,9 @@
     <script>
         const API_URL = "https://script.google.com/macros/s/AKfycbwYPvK_QWB03G7vfOb3vRu6JWeMxUR-Pdf4ufD-o2ptc1zxWI5vVITEjX9hUI02rgl2/exec";
         let isAdmin = localStorage.getItem('planning_is_admin') === 'true';
+        let isNoklek = localStorage.getItem('planning_is_noklek') === 'true';
         const ADMIN_SECRET_CODE = "admin1234";
+        const NOKLEK_SECRET_CODE = "noklek1234";
         const EMPLOYEES = ['หมิว', 'เฟิน', 'หมิง', 'วาวา'];
         let editingGroupIndex = null;
 
@@ -491,8 +644,100 @@
             { employee: "วาวา", seq: 3, topic: "การสรุปชั่วโมงงานและปัญหาหน้างาน", weight: 30, target: 90, linkedTasks: [] }
         ];
 
+        let focusTasks = [
+            { dueDate: "2026-11-05", date: "", owner: "แผนกวางแผน", status1: "ต้องทำ", assignee: "พี่นกเล็ก", status2: "เสร็จแล้ว", detail: "โฟกัส 144QXS,TS792C,TS791D,O104AS,3120P1", customer: "", ackBy: "", ackAt: "", entryBy: "", entryAt: "" },
+            { dueDate: "2026-11-06", date: "", owner: "แผนกวางแผน", status1: "ต้องทำ", assignee: "พี่นกเล็ก", status2: "เสร็จแล้ว", detail: "โฟกัส FBVHC-TS790C เนื่องจาก CRC โกยของ", customer: "", ackBy: "", ackAt: "", entryBy: "", entryAt: "" },
+            { dueDate: "2026-11-18", date: "", owner: "แผนกวางแผน", status1: "ต้องทำ", assignee: "พี่นกเล็ก", status2: "ต้องทำ", detail: "FBVHB-E101AS,TTL04R /*รบกวนโฟกัสเร่งปล่อยตัดของใกล้หมด", customer: "", ackBy: "", ackAt: "", entryBy: "", entryAt: "" }
+        ];
+
+        let followupLogs = {};
         let evaluations = {};
         let dailyLogs = {};
+
+        function getNowDateTimeTH() {
+            const now = new Date();
+            const d = now.toLocaleDateString('th-TH', { year: 'numeric', month: '2-digit', day: '2-digit' });
+            const t = now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            return `${d} ${t}`;
+        }
+
+        function getNoklekDirectUrl() {
+            const base = `${window.location.origin}${window.location.pathname}`;
+            return `${base}?staff=noklek`;
+        }
+
+        function updateNoklekUI() {
+            const linkEl = document.getElementById('noklekDirectLink');
+            if (linkEl) {
+                const url = getNoklekDirectUrl();
+                linkEl.href = url;
+                linkEl.innerText = url;
+            }
+
+            const badge = document.getElementById('noklekSessionBadge');
+            const btn = document.getElementById('noklekAuthBtn');
+            if (isNoklek) {
+                if (badge) {
+                    badge.innerText = "✅ เข้าสู่ระบบในนาม พี่นกเล็ก แล้ว";
+                    badge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300";
+                }
+                if (btn) {
+                    btn.innerText = "ออกจากโหมดพี่นกเล็ก";
+                }
+            } else {
+                if (badge) {
+                    badge.innerText = "ยังไม่ได้เข้าสู่ระบบในนามพี่นกเล็ก";
+                    badge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white text-amber-800 border border-amber-300";
+                }
+                if (btn) {
+                    btn.innerText = "🔑 เข้าสู่ระบบเป็นพี่นกเล็ก";
+                }
+            }
+        }
+
+        function openNoklekAuthModal() {
+            if (isNoklek) {
+                if (confirm('ต้องการออกจากโหมดผู้กรอก พี่นกเล็ก ใช่หรือไม่?')) {
+                    isNoklek = false;
+                    localStorage.setItem('planning_is_noklek', 'false');
+                    updateNoklekUI();
+                }
+                return;
+            }
+            document.getElementById('noklekPasswordInput').value = '';
+            document.getElementById('noklekAuthModal').classList.remove('hidden');
+            document.getElementById('noklekPasswordInput').focus();
+        }
+
+        function closeNoklekAuthModal() {
+            document.getElementById('noklekAuthModal').classList.add('hidden');
+        }
+
+        function verifyNoklekLogin() {
+            const inputPass = document.getElementById('noklekPasswordInput').value;
+            if (inputPass === NOKLEK_SECRET_CODE || inputPass === ADMIN_SECRET_CODE) {
+                isNoklek = true;
+                localStorage.setItem('planning_is_noklek', 'true');
+                closeNoklekAuthModal();
+                updateNoklekUI();
+                alert('✅ เข้าสู่ระบบผู้กรอกงานโฟกัส (พี่นกเล็ก) สำเร็จ! รายการที่กรอกหรือแก้ไขจะบันทึกวันและเวลาให้อัตโนมัติ');
+            } else {
+                alert('❌ รหัสผ่านพี่นกเล็กไม่ถูกต้อง');
+            }
+        }
+
+        function copyNoklekLink() {
+            const url = getNoklekDirectUrl();
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(url).then(() => {
+                    alert('คัดลอกลิงก์ของพี่นกเล็กเรียบร้อยแล้ว:\n' + url);
+                }).catch(() => {
+                    prompt('คัดลอกลิงก์ของพี่นกเล็ก:', url);
+                });
+            } else {
+                prompt('คัดลอกลิงก์ของพี่นกเล็ก:', url);
+            }
+        }
 
         function getLocalDateStr(offsetDays = 0) {
             const d = new Date();
@@ -567,6 +812,349 @@
             } else {
                 selectEl.classList.remove('text-rose-600', 'font-bold');
             }
+        }
+
+        function getFollowupsForUserDate(emp, dateStr) {
+            const exactKey = `${emp}_${dateStr}`;
+            if (Array.isArray(followupLogs[exactKey])) {
+                return followupLogs[exactKey].map(x => Object.assign({}, x));
+            }
+
+            const prevDates = Object.keys(followupLogs)
+                .filter(k => {
+                    const parts = k.split('_');
+                    const name = parts[0];
+                    const dPart = parts.slice(1).join('_');
+                    return name === emp && dPart < dateStr;
+                })
+                .sort();
+
+            if (prevDates.length === 0) return [];
+            const latestPrevKey = prevDates[prevDates.length - 1];
+            const prevItems = followupLogs[latestPrevKey] || [];
+
+            return prevItems
+                .filter(it => !it.completed && it.task && it.task.trim() !== '')
+                .map(it => ({
+                    task: it.task,
+                    completed: false,
+                    status: it.status === 'เสร็จแล้ว' ? 'ต้องทำ' : (it.status || 'ค้างจากวันก่อนหน้า'),
+                    originDate: it.originDate || latestPrevKey.split('_').slice(1).join('_'),
+                    note: it.note || ''
+                }));
+        }
+
+        function renderFollowupTable(emp, dateStr) {
+            const empSpan = document.getElementById('followupEmpName');
+            if (empSpan) empSpan.innerText = emp;
+
+            const tbody = document.getElementById('followupTableBody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            const items = getFollowupsForUserDate(emp, dateStr);
+            if (items.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-slate-400">ไม่มีรายการงานที่ต้องติดตามในวันนี้ (กดปุ่ม "+ เพิ่มงานที่ต้องติดตาม" เพื่อเพิ่ม)</td></tr>`;
+                return;
+            }
+
+            items.forEach((it) => {
+                const isDone = it.completed === true;
+                const statusVal = isDone ? 'เสร็จแล้ว' : (it.status || 'ต้องทำ');
+                const isCarried = it.originDate && it.originDate < dateStr && !isDone;
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50" data-origin="${it.originDate || dateStr}">
+                        <td class="px-3 py-2 text-center">
+                            <label class="inline-flex items-center justify-center gap-1.5 cursor-pointer select-none">
+                                <input type="checkbox" ${isDone ? 'checked' : ''} onchange="onFollowupCheckToggle(this)" class="followup-check w-4 h-4 accent-emerald-600 rounded cursor-pointer">
+                                <span class="followup-check-label text-[11px] font-semibold ${isDone ? 'text-emerald-700' : 'text-slate-500'}">${isDone ? 'เสร็จแล้ว' : 'ยังไม่เสร็จ'}</span>
+                            </label>
+                        </td>
+                        <td class="px-3 py-2">
+                            <input type="text" value="${(it.task || '').replace(/"/g, '&quot;')}" class="followup-task w-full bg-white border border-slate-300 rounded-md px-2.5 py-1 text-xs font-medium text-slate-800" placeholder="ระบุรายการงานที่ต้องติดตาม">
+                        </td>
+                        <td class="px-3 py-2 text-center">
+                            <select onchange="onFollowupStatusChange(this)" class="followup-status bg-white border border-slate-300 rounded-md py-1 px-2 text-xs cursor-pointer ${statusVal === 'เสร็จแล้ว' ? 'text-emerald-700 font-semibold' : 'text-rose-600 font-semibold'}">
+                                <option value="ต้องทำ" ${statusVal === 'ต้องทำ' ? 'selected' : ''}>ต้องทำ</option>
+                                <option value="ค้างจากวันก่อนหน้า" ${statusVal === 'ค้างจากวันก่อนหน้า' ? 'selected' : ''}>ค้างจากวันก่อนหน้า</option>
+                                <option value="มีปัญหา/ล่าช้า" ${statusVal === 'มีปัญหา/ล่าช้า' ? 'selected' : ''}>มีปัญหา/ล่าช้า</option>
+                                <option value="เสร็จแล้ว" ${statusVal === 'เสร็จแล้ว' ? 'selected' : ''}>เสร็จแล้ว</option>
+                            </select>
+                        </td>
+                        <td class="px-3 py-2 text-center text-[11px]">
+                            ${isCarried ? `<span class="bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded font-semibold">ค้างจาก ${it.originDate}</span>` : `<span class="text-slate-500">${it.originDate || dateStr}</span>`}
+                        </td>
+                        <td class="px-3 py-2">
+                            <input type="text" value="${(it.note || '').replace(/"/g, '&quot;')}" class="followup-note w-full bg-white border border-slate-300 rounded-md px-2.5 py-1 text-xs" placeholder="หมายเหตุ">
+                        </td>
+                        <td class="px-2 py-2 text-center">
+                            <button type="button" onclick="this.closest('tr').remove()" class="text-rose-500 hover:text-rose-700 bg-rose-50 px-2 py-1 rounded text-[11px] cursor-pointer">🗑️</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function addFollowupRow() {
+            const tbody = document.getElementById('followupTableBody');
+            if (!tbody) return;
+            if (tbody.querySelector('td[colspan]')) tbody.innerHTML = '';
+            const dateStr = document.getElementById('dailyDate').value || getLocalDateStr(0);
+
+            const tr = document.createElement('tr');
+            tr.className = 'hover:bg-slate-50';
+            tr.dataset.origin = dateStr;
+            tr.innerHTML = `
+                <td class="px-3 py-2 text-center">
+                    <label class="inline-flex items-center justify-center gap-1.5 cursor-pointer select-none">
+                        <input type="checkbox" onchange="onFollowupCheckToggle(this)" class="followup-check w-4 h-4 accent-emerald-600 rounded cursor-pointer">
+                        <span class="followup-check-label text-[11px] font-semibold text-slate-500">ยังไม่เสร็จ</span>
+                    </label>
+                </td>
+                <td class="px-3 py-2">
+                    <input type="text" class="followup-task w-full bg-white border border-slate-300 rounded-md px-2.5 py-1 text-xs font-medium text-slate-800" placeholder="ระบุรายการงานที่ต้องติดตาม">
+                </td>
+                <td class="px-3 py-2 text-center">
+                    <select onchange="onFollowupStatusChange(this)" class="followup-status bg-white border border-slate-300 rounded-md py-1 px-2 text-xs cursor-pointer text-rose-600 font-semibold">
+                        <option value="ต้องทำ" selected>ต้องทำ</option>
+                        <option value="ค้างจากวันก่อนหน้า">ค้างจากวันก่อนหน้า</option>
+                        <option value="มีปัญหา/ล่าช้า">มีปัญหา/ล่าช้า</option>
+                        <option value="เสร็จแล้ว">เสร็จแล้ว</option>
+                    </select>
+                </td>
+                <td class="px-3 py-2 text-center text-[11px] text-slate-500">${dateStr}</td>
+                <td class="px-3 py-2">
+                    <input type="text" class="followup-note w-full bg-white border border-slate-300 rounded-md px-2.5 py-1 text-xs" placeholder="หมายเหตุ">
+                </td>
+                <td class="px-2 py-2 text-center">
+                    <button type="button" onclick="this.closest('tr').remove()" class="text-rose-500 hover:text-rose-700 bg-rose-50 px-2 py-1 rounded text-[11px] cursor-pointer">🗑️</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+            tr.querySelector('.followup-task').focus();
+        }
+
+        function onFollowupCheckToggle(cb) {
+            const row = cb.closest('tr');
+            const label = row.querySelector('.followup-check-label');
+            const statusSel = row.querySelector('.followup-status');
+            if (cb.checked) {
+                label.innerText = 'เสร็จแล้ว';
+                label.classList.remove('text-slate-500');
+                label.classList.add('text-emerald-700');
+                statusSel.value = 'เสร็จแล้ว';
+                statusSel.classList.remove('text-rose-600');
+                statusSel.classList.add('text-emerald-700');
+            } else {
+                label.innerText = 'ยังไม่เสร็จ';
+                label.classList.remove('text-emerald-700');
+                label.classList.add('text-slate-500');
+                if (statusSel.value === 'เสร็จแล้ว') statusSel.value = 'ต้องทำ';
+                statusSel.classList.remove('text-emerald-700');
+                statusSel.classList.add('text-rose-600');
+            }
+        }
+
+        function onFollowupStatusChange(sel) {
+            const row = sel.closest('tr');
+            const cb = row.querySelector('.followup-check');
+            const label = row.querySelector('.followup-check-label');
+            if (sel.value === 'เสร็จแล้ว') {
+                cb.checked = true;
+                label.innerText = 'เสร็จแล้ว';
+                label.classList.remove('text-slate-500');
+                label.classList.add('text-emerald-700');
+                sel.classList.remove('text-rose-600');
+                sel.classList.add('text-emerald-700');
+            } else {
+                cb.checked = false;
+                label.innerText = 'ยังไม่เสร็จ';
+                label.classList.remove('text-emerald-700');
+                label.classList.add('text-slate-500');
+                sel.classList.remove('text-emerald-700');
+                sel.classList.add('text-rose-600');
+            }
+        }
+
+        function collectFollowupsFromForm(dateStr) {
+            const list = [];
+            document.querySelectorAll('#followupTableBody tr').forEach(row => {
+                const taskInp = row.querySelector('.followup-task');
+                if (!taskInp) return;
+                const taskText = taskInp.value.trim();
+                if (!taskText) return;
+                const completed = row.querySelector('.followup-check').checked;
+                const status = row.querySelector('.followup-status').value;
+                const note = row.querySelector('.followup-note').value.trim();
+                const originDate = row.dataset.origin || dateStr;
+                list.push({ task: taskText, completed, status, originDate, note });
+            });
+            return list;
+        }
+
+        function renderFocusTable() {
+            const tbody = document.getElementById('focusTableBody');
+            if (!tbody) return;
+            const filterStatus = document.getElementById('focusFilterStatus') ? document.getElementById('focusFilterStatus').value : 'all';
+            const filterOwner = document.getElementById('focusFilterOwner') ? document.getElementById('focusFilterOwner').value : 'all';
+            const searchText = document.getElementById('focusSearchText') ? document.getElementById('focusSearchText').value.trim().toLowerCase() : '';
+            const reviewer = document.getElementById('ackReviewerSelect') ? document.getElementById('ackReviewerSelect').value : 'หมิว';
+
+            tbody.innerHTML = '';
+
+            focusTasks.forEach((item, idx) => {
+                const matchStatus = filterStatus === 'all' || item.status1 === filterStatus || item.status2 === filterStatus;
+                const matchOwner = filterOwner === 'all' || item.owner === filterOwner || item.assignee === filterOwner;
+                const matchSearch = !searchText ||
+                    (item.detail || '').toLowerCase().includes(searchText) ||
+                    (item.customer || '').toLowerCase().includes(searchText);
+
+                if (!matchStatus || !matchOwner || !matchSearch) return;
+
+                const s1Class = item.status1 === 'เสร็จแล้ว' ? 'bg-emerald-100 text-emerald-800 border-emerald-300 font-bold' : 'bg-rose-100 text-rose-800 border-rose-300 font-bold';
+                const s2Class = item.status2 === 'เสร็จแล้ว' ? 'bg-emerald-100 text-emerald-800 border-emerald-300 font-bold' : 'bg-rose-100 text-rose-800 border-rose-300 font-bold';
+                const isAcked = Boolean(item.ackAt);
+
+                const entryInfo = item.entryAt
+                    ? `<div class="text-[11px] font-semibold text-amber-900">${item.entryBy || 'พี่นกเล็ก'}</div><div class="text-[10px] text-slate-600">${item.entryAt}</div>`
+                    : `<span class="text-[10px] text-slate-400">ยังไม่บันทึกเวลา</span>`;
+
+                const ackInfo = isAcked
+                    ? `<div class="text-[10px] text-emerald-700 font-semibold mt-1">${item.ackBy || reviewer}</div><div class="text-[10px] text-slate-500">${item.ackAt}</div>`
+                    : `<div class="text-[10px] text-slate-400 mt-1">รอรับทราบ</div>`;
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50">
+                        <td class="px-2 py-2 text-center">
+                            <input type="text" value="${(item.dueDate || '').replace(/"/g, '&quot;')}" onchange="updateFocusField(${idx}, 'dueDate', this.value)" placeholder="กำหนดเสร็จ" class="w-24 text-center bg-white border border-slate-300 rounded px-1.5 py-1 text-xs">
+                        </td>
+                        <td class="px-2 py-2 text-center">
+                            <input type="text" value="${(item.date || '').replace(/"/g, '&quot;')}" onchange="updateFocusField(${idx}, 'date', this.value)" placeholder="วันที่" class="w-24 text-center bg-white border border-slate-300 rounded px-1.5 py-1 text-xs">
+                        </td>
+                        <td class="px-2 py-2 text-center">
+                            <select onchange="updateFocusField(${idx}, 'owner', this.value)" class="bg-blue-600 text-white font-semibold rounded-md px-2 py-1 text-xs cursor-pointer">
+                                <option value="แผนกวางแผน" ${item.owner === 'แผนกวางแผน' ? 'selected' : ''}>แผนกวางแผน</option>
+                                <option value="พี่นกเล็ก" ${item.owner === 'พี่นกเล็ก' ? 'selected' : ''}>พี่นกเล็ก</option>
+                                <option value="หมิว" ${item.owner === 'หมิว' ? 'selected' : ''}>หมิว</option>
+                                <option value="เฟิน" ${item.owner === 'เฟิน' ? 'selected' : ''}>เฟิน</option>
+                                <option value="หมิง" ${item.owner === 'หมิง' ? 'selected' : ''}>หมิง</option>
+                                <option value="วาวา" ${item.owner === 'วาวา' ? 'selected' : ''}>วาวา</option>
+                            </select>
+                        </td>
+                        <td class="px-2 py-2 text-center">
+                            <select onchange="updateFocusField(${idx}, 'status1', this.value); renderFocusTable();" class="rounded-md px-2 py-1 text-xs border cursor-pointer ${s1Class}">
+                                <option value="ต้องทำ" ${item.status1 === 'ต้องทำ' ? 'selected' : ''}>ต้องทำ</option>
+                                <option value="เสร็จแล้ว" ${item.status1 === 'เสร็จแล้ว' ? 'selected' : ''}>เสร็จแล้ว</option>
+                            </select>
+                        </td>
+                        <td class="px-2 py-2 text-center">
+                            <select onchange="updateFocusField(${idx}, 'assignee', this.value)" class="bg-blue-600 text-white font-semibold rounded-md px-2 py-1 text-xs cursor-pointer">
+                                <option value="แผนกวางแผน" ${item.assignee === 'แผนกวางแผน' ? 'selected' : ''}>แผนกวางแผน</option>
+                                <option value="พี่นกเล็ก" ${item.assignee === 'พี่นกเล็ก' ? 'selected' : ''}>พี่นกเล็ก</option>
+                                <option value="หมิว" ${item.assignee === 'หมิว' ? 'selected' : ''}>หมิว</option>
+                                <option value="เฟิน" ${item.assignee === 'เฟิน' ? 'selected' : ''}>เฟิน</option>
+                                <option value="หมิง" ${item.assignee === 'หมิง' ? 'selected' : ''}>หมิง</option>
+                                <option value="วาวา" ${item.assignee === 'วาวา' ? 'selected' : ''}>วาวา</option>
+                            </select>
+                        </td>
+                        <td class="px-2 py-2 text-center">
+                            <select onchange="updateFocusField(${idx}, 'status2', this.value); renderFocusTable();" class="rounded-md px-2 py-1 text-xs border cursor-pointer ${s2Class}">
+                                <option value="ต้องทำ" ${item.status2 === 'ต้องทำ' ? 'selected' : ''}>ต้องทำ</option>
+                                <option value="เสร็จแล้ว" ${item.status2 === 'เสร็จแล้ว' ? 'selected' : ''}>เสร็จแล้ว</option>
+                            </select>
+                        </td>
+                        <td class="px-3 py-2">
+                            <input type="text" value="${(item.detail || '').replace(/"/g, '&quot;')}" onchange="updateFocusField(${idx}, 'detail', this.value)" placeholder="ระบุรายละเอียดงานโฟกัส" class="w-full bg-white border border-slate-300 rounded px-2.5 py-1 text-xs font-medium text-slate-800">
+                        </td>
+                        <td class="px-2 py-2">
+                            <input type="text" value="${(item.customer || '').replace(/"/g, '&quot;')}" onchange="updateFocusField(${idx}, 'customer', this.value)" placeholder="ลูกค้า" class="w-full bg-white border border-slate-300 rounded px-2 py-1 text-xs">
+                        </td>
+                        <td class="px-2 py-2 text-center bg-indigo-50/30">
+                            <label class="inline-flex items-center justify-center gap-1 cursor-pointer select-none">
+                                <input type="checkbox" ${isAcked ? 'checked' : ''} onchange="toggleFocusAck(${idx}, this.checked)" class="w-4 h-4 accent-emerald-600 rounded cursor-pointer">
+                                <span class="text-[11px] font-semibold ${isAcked ? 'text-emerald-700' : 'text-slate-600'}">รับทราบ</span>
+                            </label>
+                            ${ackInfo}
+                        </td>
+                        <td class="px-2.5 py-2 bg-amber-50/40">${entryInfo}</td>
+                        <td class="px-2 py-2 text-center">
+                            <button type="button" onclick="deleteFocusTaskRow(${idx})" class="text-rose-500 hover:text-rose-700 bg-rose-50 px-2 py-1 rounded text-[11px] cursor-pointer">🗑️</button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            if (tbody.innerHTML === '') {
+                tbody.innerHTML = `<tr><td colspan="11" class="text-center py-6 text-slate-400">ไม่พบรายการงานโฟกัสตามเงื่อนไขที่เลือก</td></tr>`;
+            }
+        }
+
+        function addFocusTaskRow() {
+            const nowStr = getNowDateTimeTH();
+            const author = isNoklek ? 'พี่นกเล็ก' : (isAdmin ? 'แอดมิน' : 'พี่นกเล็ก');
+            focusTasks.unshift({
+                dueDate: getLocalDateStr(0),
+                date: getLocalDateStr(0),
+                owner: "แผนกวางแผน",
+                status1: "ต้องทำ",
+                assignee: "พี่นกเล็ก",
+                status2: "ต้องทำ",
+                detail: "",
+                customer: "",
+                ackBy: "",
+                ackAt: "",
+                entryBy: author,
+                entryAt: nowStr
+            });
+            renderFocusTable();
+        }
+
+        function updateFocusField(idx, field, val) {
+            if (!focusTasks[idx]) return;
+            focusTasks[idx][field] = val;
+            if (field === 'status2' && val === 'เสร็จแล้ว') {
+                focusTasks[idx].status1 = 'เสร็จแล้ว';
+            }
+            const author = isNoklek ? 'พี่นกเล็ก' : (isAdmin ? 'แอดมิน' : 'พี่นกเล็ก');
+            focusTasks[idx].entryBy = author;
+            focusTasks[idx].entryAt = getNowDateTimeTH();
+            renderFocusTable();
+        }
+
+        function toggleFocusAck(idx, checked) {
+            if (!focusTasks[idx]) return;
+            const reviewer = document.getElementById('ackReviewerSelect') ? document.getElementById('ackReviewerSelect').value : 'พนักงาน';
+            if (checked) {
+                focusTasks[idx].ackBy = reviewer;
+                focusTasks[idx].ackAt = getNowDateTimeTH();
+            } else {
+                focusTasks[idx].ackBy = '';
+                focusTasks[idx].ackAt = '';
+            }
+            renderFocusTable();
+            syncDataToSheet('saveFocusTasks', { focusTasks: focusTasks });
+        }
+
+        function deleteFocusTaskRow(idx) {
+            if (confirm('ต้องการลบรายการงานโฟกัสนี้ใช่หรือไม่?')) {
+                focusTasks.splice(idx, 1);
+                renderFocusTable();
+            }
+        }
+
+        function saveFocusTasks() {
+            const author = isNoklek ? 'พี่นกเล็ก' : (isAdmin ? 'แอดมิน' : 'พี่นกเล็ก');
+            const nowStr = getNowDateTimeTH();
+            focusTasks.forEach(item => {
+                if (!item.entryAt) {
+                    item.entryBy = author;
+                    item.entryAt = nowStr;
+                }
+            });
+            syncDataToSheet('saveFocusTasks', { focusTasks: focusTasks });
+            alert('บันทึกรายการติดตามงานโฟกัสและวันเวลาเรียบร้อยแล้ว!');
+            renderFocusTable();
         }
 
         function getDayStats(emp, dateStr) {
@@ -750,6 +1338,20 @@
                     }
                 }
 
+                if(result.focusTasks) {
+                    let parsedFocus = typeof result.focusTasks === 'string' ? JSON.parse(result.focusTasks) : result.focusTasks;
+                    if (Array.isArray(parsedFocus)) {
+                        focusTasks = parsedFocus;
+                    }
+                }
+
+                if(result.followups) {
+                    let parsedFollowups = typeof result.followups === 'string' ? JSON.parse(result.followups) : result.followups;
+                    if (parsedFollowups && typeof parsedFollowups === 'object') {
+                        followupLogs = parsedFollowups;
+                    }
+                }
+
                 if(result.matrix && result.matrix.length > 1) {
                     let loadedMatrix = [];
                     for(let i = 1; i < result.matrix.length; i++) {
@@ -805,6 +1407,7 @@
             }
 
             loadDailyForm();
+            renderFocusTable();
             renderMatrixTable();
             updateDashboard();
             loadEvaluationForm();
@@ -864,6 +1467,7 @@
                 setDateLimits();
                 updateAuthUI();
                 renderAdminDailySummary();
+                renderFocusTable();
             } else {
                 alert('❌ รหัสผ่านแอดมินไม่ถูกต้อง!');
             }
@@ -914,7 +1518,7 @@
                 tabId = 'daily';
             }
 
-            ['daily', 'adminDailySummary', 'dashboard', 'evaluation', 'matrix'].forEach(t => {
+            ['daily', 'focus', 'adminDailySummary', 'dashboard', 'evaluation', 'matrix'].forEach(t => {
                 const el = document.getElementById(`tab-${t}`);
                 const nav = document.getElementById(`nav-${t}`);
                 if(el) el.classList.add('hidden');
@@ -932,6 +1536,10 @@
             }
 
             if (tabId === 'daily') loadDailyForm();
+            if (tabId === 'focus') {
+                updateNoklekUI();
+                renderFocusTable();
+            }
             if (tabId === 'adminDailySummary') renderAdminDailySummary();
             if (tabId === 'dashboard') updateDashboard();
             if (tabId === 'evaluation') loadEvaluationForm();
@@ -1003,6 +1611,7 @@
 
             if (tasks.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="${isAdmin ? 7 : 6}" class="text-center py-6 text-slate-400">ยังไม่มีรายการงานประจำวัน</td></tr>`;
+                renderFollowupTable(user, date);
                 loadDailyHistory();
                 return;
             }
@@ -1066,6 +1675,7 @@
                     </tr>
                 `;
             });
+            renderFollowupTable(user, date);
             loadDailyHistory();
         }
 
@@ -1098,9 +1708,14 @@
                 }
             });
 
+            const collectedFollowups = collectFollowupsFromForm(date);
+            followupLogs[key] = collectedFollowups;
+
             dailyLogs[key] = dayRecord;
             syncDataToSheet('saveDaily', { key: key, user: user, date: date, records: dayRecord });
+            syncDataToSheet('saveFollowups', { followups: followupLogs });
             alert(`บันทึกข้อมูลการทำงานประจำวันที่ ${date} ของคุณ${user} เรียบร้อยแล้ว!`);
+            renderFollowupTable(user, date);
             loadDailyHistory();
             updateDashboard();
             if (isAdmin) renderAdminDailySummary();
@@ -1651,10 +2266,22 @@
         }
 
         window.onload = function() {
+            const params = new URLSearchParams(window.location.search);
+            const staffParam = params.get('staff');
+
             setDateLimits();
             updateAuthUI();
+            updateNoklekUI();
             fetchSheetData();
-            switchTab('daily');
+
+            if (staffParam === 'noklek') {
+                switchTab('focus');
+                if (!isNoklek) {
+                    openNoklekAuthModal();
+                }
+            } else {
+                switchTab('daily');
+            }
         };
     </script>
 </body>
