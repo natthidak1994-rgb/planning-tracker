@@ -79,6 +79,22 @@
                     </div>
                 </div>
 
+                <!-- Admin Daily Template Editor Bar -->
+                <div id="adminTaskEditorBar" class="hidden mb-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+                    <div>
+                        <p class="text-xs font-bold text-amber-900">🛠️ โหมดแอดมิน: แก้ไขหัวข้องานประจำวันของ <span id="adminTemplateEmpLabel" class="underline">หมิว</span></p>
+                        <p class="text-[11px] text-amber-800">แก้ไขเวลา ชื่อหัวข้องาน ความถี่ เพิ่ม หรือลบรายการได้ แล้วกดบันทึกโครงสร้างหัวข้องาน</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="addDailyTaskRow()" class="bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 font-semibold px-3 py-1.5 rounded-lg text-xs transition cursor-pointer">
+                            ➕ เพิ่มหัวข้องาน
+                        </button>
+                        <button onclick="saveDailyTemplatesForCurrentUser()" class="bg-amber-600 hover:bg-amber-700 text-white font-semibold px-3.5 py-1.5 rounded-lg text-xs transition cursor-pointer shadow-xs">
+                            💾 บันทึกโครงสร้างหัวข้องาน
+                        </button>
+                    </div>
+                </div>
+
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse text-xs">
                         <thead>
@@ -89,6 +105,7 @@
                                 <th class="px-4 py-3 text-center w-36 bg-indigo-700">เสร็จภายในช่วงเวลา</th>
                                 <th class="px-4 py-3 text-center w-32">สถานะงาน</th>
                                 <th class="px-4 py-3">หมายเหตุ / ปัญหาที่พบ</th>
+                                <th id="adminTaskActionColHeader" class="px-2 py-3 text-center w-16 hidden">ลบ</th>
                             </tr>
                         </thead>
                         <tbody id="dailyFormBody" class="divide-y divide-slate-100"></tbody>
@@ -216,10 +233,10 @@
                 <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6 border-b border-slate-100 pb-4">
                     <div>
                         <h2 class="text-xl font-bold text-slate-800">📝 สรุปผลงานรายเดือน</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">ลิงก์ค่าเฉลี่ยจากการบันทึกงานรายวันของเดือนที่เลือกมาเป็นผลจริง (%) ให้อัตโนมัติ</p>
+                        <p class="text-xs text-slate-500 mt-0.5">คำนวณผลจริง (%) จากกลุ่มหัวข้องานรายวันที่ผูกกับแต่ละหัวข้อ KPI ในเดือนที่เลือกให้อัตโนมัติ</p>
                     </div>
                     <button onclick="applyDailyAverageToEvaluation(true)" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-semibold px-3.5 py-2 rounded-xl text-xs transition cursor-pointer">
-                        ⚡ ดึงค่าเฉลี่ยจากรายวันลงช่องผลจริง
+                        ⚡ คำนวณผลจริงจากกลุ่มหัวข้อรายวันใหม่
                     </button>
                 </div>
 
@@ -248,7 +265,7 @@
                         <thead>
                             <tr class="bg-indigo-50 text-indigo-900 uppercase text-[11px]">
                                 <th class="px-3 py-3 text-center">ลำดับ</th>
-                                <th class="px-4 py-3">หัวข้อ KPI</th>
+                                <th class="px-4 py-3">หัวข้อ KPI (และกลุ่มงานรายวันที่ผูกไว้)</th>
                                 <th class="px-3 py-3 text-center">น้ำหนัก (%)</th>
                                 <th class="px-3 py-3 text-center">เป้าหมาย (%)</th>
                                 <th class="px-4 py-3 text-center bg-indigo-100/60">ผลจริงสรุป (%)</th>
@@ -277,7 +294,7 @@
                 <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6 border-b border-slate-100 pb-4">
                     <div>
                         <h2 class="text-xl font-bold text-slate-800">⚙️ ข้อมูลแม่แบบโครงสร้าง KPI Matrix</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">เฉพาะแอดมินเท่านั้นที่สามารถเพิ่ม ลบ หรือแก้ไขโครงสร้าง KPI ได้</p>
+                        <p class="text-xs text-slate-500 mt-0.5">เฉพาะแอดมินเท่านั้นที่สามารถเพิ่ม ลบ แก้ไขโครงสร้าง KPI และจัดกลุ่มหัวข้องานรายวันเข้า KPI ได้</p>
                     </div>
                     <button id="addKpiBtn" onclick="openAddKpiModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-xl transition flex items-center gap-1 cursor-pointer shadow-xs hidden">
                         ➕ เพิ่ม KPI ใหม่
@@ -300,7 +317,7 @@
                             <tr class="bg-slate-100 text-slate-600 uppercase text-[10px]">
                                 <th class="px-4 py-3">พนักงาน</th>
                                 <th class="px-4 py-3 text-center">ลำดับ</th>
-                                <th class="px-4 py-3">หัวข้อ KPI</th>
+                                <th class="px-4 py-3">หัวข้อ KPI & หัวข้องานรายวันที่ผูก</th>
                                 <th class="px-4 py-3 text-center w-28">น้ำหนัก (%)</th>
                                 <th class="px-4 py-3 text-center w-28">เป้าหมาย (%)</th>
                                 <th id="matrixActionHeader" class="px-4 py-3 text-center hidden">จัดการ</th>
@@ -374,11 +391,30 @@
         </div>
     </div>
 
+    <!-- Modal for Grouping Daily Tasks into KPI -->
+    <div id="kpiGroupModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-xl space-y-4">
+            <div>
+                <h3 class="text-base font-bold text-slate-800">🔗 จัดกลุ่มหัวข้องานรายวันเป็นหัวข้อ KPI</h3>
+                <p id="kpiGroupSubtitle" class="text-xs text-slate-500 mt-0.5"></p>
+            </div>
+            <div id="kpiGroupChecklist" class="max-h-72 overflow-y-auto divide-y divide-slate-100 border border-slate-200 rounded-xl p-2 bg-slate-50/60 text-xs"></div>
+            <div class="flex justify-between items-center pt-2">
+                <button type="button" onclick="clearKpiGroupSelection()" class="px-3 py-1.5 text-xs bg-amber-50 text-amber-800 border border-amber-200 rounded-lg hover:bg-amber-100 cursor-pointer">ล้างการผูก (ใช้เฉลี่ยรวมทั้งเดือน)</button>
+                <div class="flex gap-2">
+                    <button onclick="closeKpiGroupModal()" class="px-4 py-2 text-xs bg-slate-100 text-slate-700 rounded-lg hover:bg-slate-200 cursor-pointer">ยกเลิก</button>
+                    <button onclick="saveKpiGroupSelection()" class="px-4 py-2 text-xs bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 cursor-pointer font-semibold">บันทึกกลุ่มหัวข้อ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script>
         const API_URL = "https://script.google.com/macros/s/AKfycbwYPvK_QWB03G7vfOb3vRu6JWeMxUR-Pdf4ufD-o2ptc1zxWI5vVITEjX9hUI02rgl2/exec";
         let isAdmin = localStorage.getItem('planning_is_admin') === 'true';
         const ADMIN_SECRET_CODE = "admin1234";
         const EMPLOYEES = ['หมิว', 'เฟิน', 'หมิง', 'วาวา'];
+        let editingGroupIndex = null;
 
         let dailyTaskTemplates = {
             "หมิว": [
@@ -441,18 +477,18 @@
         };
 
         let kpiMatrix = [
-            { employee: "หมิว", seq: 1, topic: "ส่งมอบรายงานตามกำหนดและถูกต้อง", weight: 30, target: 95 },
-            { employee: "หมิว", seq: 2, topic: "ประสิทธิภาพการวางแผนผลิตประจำวัน", weight: 40, target: 90 },
-            { employee: "หมิว", seq: 3, topic: "ความถูกต้องของการตัด Picking list", weight: 30, target: 95 },
-            { employee: "เฟิน", seq: 1, topic: "ส่งมอบรายงาน Reported as finished ตรงเวลา", weight: 30, target: 95 },
-            { employee: "เฟิน", seq: 2, topic: "การขอซื้อวัตถุดิบไม่ให้ขาดไลน์ผลิต", weight: 40, target: 95 },
-            { employee: "เฟิน", seq: 3, topic: "การตรวจสอบพนักงาน on tablet", weight: 30, target: 90 },
-            { employee: "หมิง", seq: 1, topic: "การดึงข้อมูล On Tablet ครบถ้วน", weight: 30, target: 95 },
-            { employee: "หมิง", seq: 2, topic: "วางแผนงานล่วงหน้าแบบ Realtime", weight: 40, target: 90 },
-            { employee: "หมิง", seq: 3, topic: "การทำเบิกอะไหล่ประกอบล่วงหน้า", weight: 30, target: 95 },
-            { employee: "วาวา", seq: 1, topic: "ส่งมอบงานซ่อมและรายงานตรงเวลา", weight: 30, target: 95 },
-            { employee: "วาวา", seq: 2, topic: "วางแผนงานท่อและตรวจสอบสูตรถูกต้อง", weight: 40, target: 95 },
-            { employee: "วาวา", seq: 3, topic: "การสรุปชั่วโมงงานและปัญหาหน้างาน", weight: 30, target: 90 }
+            { employee: "หมิว", seq: 1, topic: "ส่งมอบรายงานตามกำหนดและถูกต้อง", weight: 30, target: 95, linkedTasks: [] },
+            { employee: "หมิว", seq: 2, topic: "ประสิทธิภาพการวางแผนผลิตประจำวัน", weight: 40, target: 90, linkedTasks: [] },
+            { employee: "หมิว", seq: 3, topic: "ความถูกต้องของการตัด Picking list", weight: 30, target: 95, linkedTasks: [] },
+            { employee: "เฟิน", seq: 1, topic: "ส่งมอบรายงาน Reported as finished ตรงเวลา", weight: 30, target: 95, linkedTasks: [] },
+            { employee: "เฟิน", seq: 2, topic: "การขอซื้อวัตถุดิบไม่ให้ขาดไลน์ผลิต", weight: 40, target: 95, linkedTasks: [] },
+            { employee: "เฟิน", seq: 3, topic: "การตรวจสอบพนักงาน on tablet", weight: 30, target: 90, linkedTasks: [] },
+            { employee: "หมิง", seq: 1, topic: "การดึงข้อมูล On Tablet ครบถ้วน", weight: 30, target: 95, linkedTasks: [] },
+            { employee: "หมิง", seq: 2, topic: "วางแผนงานล่วงหน้าแบบ Realtime", weight: 40, target: 90, linkedTasks: [] },
+            { employee: "หมิง", seq: 3, topic: "การทำเบิกอะไหล่ประกอบล่วงหน้า", weight: 30, target: 95, linkedTasks: [] },
+            { employee: "วาวา", seq: 1, topic: "ส่งมอบงานซ่อมและรายงานตรงเวลา", weight: 30, target: 95, linkedTasks: [] },
+            { employee: "วาวา", seq: 2, topic: "วางแผนงานท่อและตรวจสอบสูตรถูกต้อง", weight: 40, target: 95, linkedTasks: [] },
+            { employee: "วาวา", seq: 3, topic: "การสรุปชั่วโมงงานและปัญหาหน้างาน", weight: 30, target: 90, linkedTasks: [] }
         ];
 
         let evaluations = {};
@@ -580,7 +616,7 @@
             };
         }
 
-        function getMonthlyDailyAverage(emp, periodStr) {
+        function getMonthlyDailyAverage(emp, periodStr, taskFilterList = null) {
             if (!periodStr) return null;
             const matchingKeys = Object.keys(dailyLogs).filter(k => {
                 const parts = k.split('_');
@@ -590,6 +626,27 @@
             });
 
             if (matchingKeys.length === 0) return null;
+
+            if (Array.isArray(taskFilterList) && taskFilterList.length > 0) {
+                let totalChecks = 0;
+                let totalPossible = 0;
+
+                matchingKeys.forEach(k => {
+                    const log = dailyLogs[k];
+                    if (!log) return;
+                    taskFilterList.forEach(taskName => {
+                        if (Object.prototype.hasOwnProperty.call(log, taskName)) {
+                            totalPossible++;
+                            const item = log[taskName];
+                            const done = item && (item.completed === true || parseFloat(item.actual) >= 100);
+                            if (done) totalChecks++;
+                        }
+                    });
+                });
+
+                if (totalPossible === 0) return null;
+                return Math.round((totalChecks / totalPossible) * 1000) / 10;
+            }
 
             let sumAvg = 0;
             let validDays = 0;
@@ -606,6 +663,78 @@
             return validDays > 0 ? Math.round((sumAvg / validDays) * 10) / 10 : null;
         }
 
+        function addDailyTaskRow() {
+            if (!isAdmin) return;
+            const user = document.getElementById('dailyUser').value;
+            if (!dailyTaskTemplates[user]) dailyTaskTemplates[user] = [];
+            dailyTaskTemplates[user].push({ time: "8.00-9.00", task: "หัวข้องานใหม่", freq: "ทุกวัน" });
+            loadDailyForm();
+        }
+
+        function deleteDailyTaskRow(index) {
+            if (!isAdmin) return;
+            const user = document.getElementById('dailyUser').value;
+            if (!dailyTaskTemplates[user]) return;
+            if (confirm('ต้องการลบหัวข้องานนี้ออกจากรายการของ ' + user + ' ใช่หรือไม่?')) {
+                dailyTaskTemplates[user].splice(index, 1);
+                loadDailyForm();
+            }
+        }
+
+        function saveDailyTemplatesForCurrentUser() {
+            if (!isAdmin) return;
+            const user = document.getElementById('dailyUser').value;
+            const oldTasks = dailyTaskTemplates[user] || [];
+            const rows = document.querySelectorAll('#dailyFormBody tr');
+            const newTasks = [];
+            const renameMap = {};
+
+            rows.forEach((row, idx) => {
+                const timeInput = row.querySelector('.admin-time-input');
+                const taskInput = row.querySelector('.admin-task-input');
+                const freqInput = row.querySelector('.admin-freq-input');
+                if (timeInput && taskInput && freqInput) {
+                    const newTaskTitle = taskInput.value.trim();
+                    if (newTaskTitle) {
+                        newTasks.push({
+                            time: timeInput.value.trim() || '-',
+                            task: newTaskTitle,
+                            freq: freqInput.value.trim() || 'ทุกวัน'
+                        });
+                        if (oldTasks[idx] && oldTasks[idx].task !== newTaskTitle) {
+                            renameMap[oldTasks[idx].task] = newTaskTitle;
+                        }
+                    }
+                }
+            });
+
+            dailyTaskTemplates[user] = newTasks;
+
+            Object.keys(dailyLogs).forEach(key => {
+                if (key.startsWith(`${user}_`) && dailyLogs[key]) {
+                    const updatedRecord = {};
+                    Object.keys(dailyLogs[key]).forEach(oldKey => {
+                        const mappedKey = renameMap[oldKey] || oldKey;
+                        updatedRecord[mappedKey] = dailyLogs[key][oldKey];
+                    });
+                    dailyLogs[key] = updatedRecord;
+                }
+            });
+
+            kpiMatrix.forEach(kpi => {
+                if (kpi.employee === user && Array.isArray(kpi.linkedTasks)) {
+                    kpi.linkedTasks = kpi.linkedTasks.map(t => renameMap[t] || t);
+                }
+            });
+
+            syncDataToSheet('saveTemplates', { templates: dailyTaskTemplates });
+            syncDataToSheet('saveMatrix', { matrix: kpiMatrix });
+            alert(`บันทึกโครงสร้างหัวข้องานประจำวันของ ${user} เรียบร้อยแล้ว`);
+            loadDailyForm();
+            renderMatrixTable();
+            loadEvaluationForm();
+        }
+
         async function fetchSheetData(manual = false) {
             const statusEl = document.getElementById('syncStatus');
             if(statusEl) statusEl.innerText = "(กำลังซิงค์...)";
@@ -613,13 +742,33 @@
                 const timestamp = new Date().getTime();
                 const response = await fetch(`${API_URL}?action=getData&_=${timestamp}`);
                 const result = await response.json();
-                
+
+                if(result.templates) {
+                    let parsedTemplates = typeof result.templates === 'string' ? JSON.parse(result.templates) : result.templates;
+                    if (parsedTemplates && typeof parsedTemplates === 'object' && Object.keys(parsedTemplates).length > 0) {
+                        dailyTaskTemplates = Object.assign({}, dailyTaskTemplates, parsedTemplates);
+                    }
+                }
+
                 if(result.matrix && result.matrix.length > 1) {
                     let loadedMatrix = [];
                     for(let i = 1; i < result.matrix.length; i++) {
                         let row = result.matrix[i];
                         if(row[0]) {
-                            loadedMatrix.push({ employee: row[0], seq: row[1], topic: row[2], weight: row[3], target: row[4] });
+                            let linked = [];
+                            if (row[5]) {
+                                try {
+                                    linked = typeof row[5] === 'string' ? JSON.parse(row[5]) : row[5];
+                                } catch(e) { linked = []; }
+                            }
+                            loadedMatrix.push({
+                                employee: row[0],
+                                seq: row[1],
+                                topic: row[2],
+                                weight: row[3],
+                                target: row[4],
+                                linkedTasks: Array.isArray(linked) ? linked : []
+                            });
                         }
                     }
                     if(loadedMatrix.length > 0) kpiMatrix = loadedMatrix;
@@ -725,6 +874,8 @@
             const authText = document.getElementById('authText');
             const authBtn = document.getElementById('authBtn');
             const adminDailyNav = document.getElementById('nav-adminDailySummary');
+            const adminTaskEditorBar = document.getElementById('adminTaskEditorBar');
+            const adminTaskActionColHeader = document.getElementById('adminTaskActionColHeader');
             const addKpiBtn = document.getElementById('addKpiBtn');
             const matrixActionHeader = document.getElementById('matrixActionHeader');
 
@@ -733,6 +884,8 @@
                 if (authText) authText.innerText = "แอดมิน (ผู้ดูแลระบบ)";
                 if (authBtn) authBtn.innerText = "🔒 ออกจากระบบ";
                 if (adminDailyNav) adminDailyNav.classList.remove('hidden');
+                if (adminTaskEditorBar) adminTaskEditorBar.classList.remove('hidden');
+                if (adminTaskActionColHeader) adminTaskActionColHeader.classList.remove('hidden');
                 if (addKpiBtn) addKpiBtn.classList.remove('hidden');
                 if (matrixActionHeader) matrixActionHeader.classList.remove('hidden');
             } else {
@@ -740,6 +893,8 @@
                 if (authText) authText.innerText = "โหมดพนักงานทั่วไป";
                 if (authBtn) authBtn.innerText = "🔓 เข้าสู่ระบบแอดมิน";
                 if (adminDailyNav) adminDailyNav.classList.add('hidden');
+                if (adminTaskEditorBar) adminTaskEditorBar.classList.add('hidden');
+                if (adminTaskActionColHeader) adminTaskActionColHeader.classList.add('hidden');
                 if (addKpiBtn) addKpiBtn.classList.add('hidden');
                 if (matrixActionHeader) matrixActionHeader.classList.add('hidden');
             }
@@ -834,6 +989,9 @@
 
         function loadDailyForm() {
             const user = document.getElementById('dailyUser').value;
+            const empLabel = document.getElementById('adminTemplateEmpLabel');
+            if (empLabel) empLabel.innerText = user;
+
             const date = document.getElementById('dailyDate').value || getLocalDateStr(0);
             const key = `${user}_${date}`;
             const savedData = dailyLogs[key] || {};
@@ -844,7 +1002,8 @@
             tbody.innerHTML = '';
 
             if (tasks.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="text-center py-6 text-slate-400">ยังไม่มีรายการงานประจำวัน</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="${isAdmin ? 7 : 6}" class="text-center py-6 text-slate-400">ยังไม่มีรายการงานประจำวัน</td></tr>`;
+                loadDailyHistory();
                 return;
             }
 
@@ -866,11 +1025,27 @@
 
                 const statusClass = statusVal === 'มีปัญหา/ล่าช้า' ? 'text-rose-600 font-bold' : '';
 
+                const timeCellContent = isAdmin
+                    ? `<input type="text" value="${t.time}" class="admin-time-input w-24 text-center font-bold text-indigo-700 bg-amber-50/70 border border-amber-300 rounded px-1.5 py-1 text-xs">`
+                    : `<span class="font-bold text-indigo-700">${t.time}</span>`;
+
+                const taskCellContent = isAdmin
+                    ? `<input type="text" value="${t.task}" class="admin-task-input w-full font-semibold text-slate-800 bg-amber-50/70 border border-amber-300 rounded px-2 py-1 text-xs">`
+                    : `<span class="task-title-input font-semibold text-slate-800">${t.task}</span>`;
+
+                const freqCellContent = isAdmin
+                    ? `<input type="text" value="${t.freq}" class="admin-freq-input w-20 text-center text-slate-700 bg-amber-50/70 border border-amber-300 rounded px-1.5 py-1 text-xs">`
+                    : `<span class="text-slate-600">${t.freq}</span>`;
+
+                const deleteCellContent = isAdmin
+                    ? `<td class="px-2 py-2 text-center"><button type="button" onclick="deleteDailyTaskRow(${index})" class="text-rose-500 hover:text-rose-700 bg-rose-50 px-2 py-1 rounded text-[11px] cursor-pointer">🗑️</button></td>`
+                    : '';
+
                 tbody.innerHTML += `
-                    <tr class="hover:bg-slate-50" data-index="${index}">
-                        <td class="px-2 py-2 text-center font-bold text-indigo-700">${t.time}</td>
-                        <td class="px-3 py-2 font-semibold text-slate-800"><span class="task-title-input">${t.task}</span></td>
-                        <td class="px-2 py-2 text-center text-slate-600">${t.freq}</td>
+                    <tr class="hover:bg-slate-50" data-index="${index}" data-task-name="${encodeURIComponent(t.task)}">
+                        <td class="px-2 py-2 text-center">${timeCellContent}</td>
+                        <td class="px-3 py-2">${taskCellContent}</td>
+                        <td class="px-2 py-2 text-center">${freqCellContent}</td>
                         <td class="px-4 py-2 text-center bg-indigo-50/40">
                             <label class="inline-flex items-center justify-center gap-2 cursor-pointer select-none">
                                 <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="onCheckboxToggle(this, '${t.time}', '${date}')" class="daily-check w-4 h-4 accent-indigo-600 rounded cursor-pointer">
@@ -887,6 +1062,7 @@
                         <td class="px-3 py-2">
                             <input type="text" value="${noteVal}" class="daily-note w-full bg-white border border-slate-300 rounded-md px-2.5 py-1 text-xs" placeholder="บันทึกรายละเอียด / ปัญหา / สาเหตุ">
                         </td>
+                        ${deleteCellContent}
                     </tr>
                 `;
             });
@@ -907,9 +1083,13 @@
             let dayRecord = {};
 
             document.querySelectorAll('#dailyFormBody tr').forEach(row => {
+                const adminTaskInp = row.querySelector('.admin-task-input');
                 const titleEl = row.querySelector('.task-title-input');
-                if (titleEl) {
-                    const task = titleEl.innerText;
+                const task = adminTaskInp
+                    ? adminTaskInp.value.trim()
+                    : (titleEl ? titleEl.innerText : decodeURIComponent(row.dataset.taskName || ''));
+
+                if (task) {
                     const checked = row.querySelector('.daily-check').checked;
                     const actual = checked ? '100' : '0';
                     const status = row.querySelector('.daily-status').value;
@@ -1092,6 +1272,10 @@
 
             kpiMatrix.forEach((kpi, index) => {
                 if (filterEmp !== 'all' && kpi.employee !== filterEmp) return;
+                const linkedList = Array.isArray(kpi.linkedTasks) ? kpi.linkedTasks : [];
+                const linkedBadges = linkedList.length > 0
+                    ? `<div class="mt-1.5 flex flex-wrap gap-1">${linkedList.map(tk => `<span class="inline-block bg-indigo-50 text-indigo-700 border border-indigo-200 px-2 py-0.5 rounded text-[10px]">🔗 ${tk}</span>`).join('')}</div>`
+                    : `<div class="mt-1 text-[10px] text-slate-400">ใช้ค่าเฉลี่ยรายวันรวมทั้งเดือน</div>`;
 
                 tbody.innerHTML += `
                     <tr class="hover:bg-slate-50">
@@ -1099,6 +1283,7 @@
                         <td class="px-4 py-3 text-center text-slate-500">${kpi.seq}</td>
                         <td class="px-4 py-3 font-medium text-slate-800">
                             ${isAdmin ? `<input type="text" value="${kpi.topic}" onchange="updateKpiMatrixMeta(${index}, 'topic', this.value)" class="w-full bg-transparent border border-transparent hover:border-slate-300 rounded px-1.5 py-0.5">` : kpi.topic}
+                            ${linkedBadges}
                         </td>
                         <td class="px-4 py-3 text-center font-bold text-indigo-600">
                             ${isAdmin ? `<input type="number" min="0" max="100" value="${kpi.weight}" onchange="updateKpiMatrixMeta(${index}, 'weight', parseFloat(this.value)||0)" class="w-20 text-center font-bold text-indigo-600 bg-white border border-slate-300 rounded px-1 py-1">` : `${kpi.weight}%`}
@@ -1106,10 +1291,73 @@
                         <td class="px-4 py-3 text-center text-slate-600">
                             ${isAdmin ? `<input type="number" min="0" max="100" value="${kpi.target}" onchange="updateKpiMatrixMeta(${index}, 'target', parseFloat(this.value)||0)" class="w-20 text-center text-slate-700 bg-white border border-slate-300 rounded px-1 py-1">` : `${kpi.target}%`}
                         </td>
-                        ${isAdmin ? `<td class="px-4 py-3 text-center"><button onclick="deleteKpiMatrixItem(${index})" class="text-rose-500 hover:text-rose-700 bg-rose-50 px-2.5 py-1 rounded-md text-[11px] cursor-pointer">🗑️ ลบ</button></td>` : ''}
+                        ${isAdmin ? `<td class="px-4 py-3 text-center whitespace-nowrap space-x-1">
+                            <button onclick="openKpiGroupModal(${index})" class="text-indigo-600 hover:text-indigo-800 bg-indigo-50 px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer">🔗 จัดกลุ่มงาน</button>
+                            <button onclick="deleteKpiMatrixItem(${index})" class="text-rose-500 hover:text-rose-700 bg-rose-50 px-2.5 py-1 rounded-md text-[11px] cursor-pointer">🗑️ ลบ</button>
+                        </td>` : ''}
                     </tr>
                 `;
             });
+        }
+
+        function openKpiGroupModal(index) {
+            if (!isAdmin) return;
+            editingGroupIndex = index;
+            const kpi = kpiMatrix[index];
+            if (!kpi) return;
+
+            document.getElementById('kpiGroupSubtitle').innerText = `พนักงาน: ${kpi.employee} | หัวข้อ KPI: ${kpi.topic}`;
+            const checklistEl = document.getElementById('kpiGroupChecklist');
+            checklistEl.innerHTML = '';
+
+            const empTasks = dailyTaskTemplates[kpi.employee] || [];
+            const selectedSet = new Set(Array.isArray(kpi.linkedTasks) ? kpi.linkedTasks : []);
+
+            if (empTasks.length === 0) {
+                checklistEl.innerHTML = `<p class="text-center py-6 text-slate-400">ไม่พบหัวข้องานรายวันของ ${kpi.employee}</p>`;
+            } else {
+                empTasks.forEach(t => {
+                    const checked = selectedSet.has(t.task);
+                    checklistEl.innerHTML += `
+                        <label class="flex items-start gap-2.5 p-2.5 hover:bg-white rounded-lg cursor-pointer">
+                            <input type="checkbox" value="${encodeURIComponent(t.task)}" ${checked ? 'checked' : ''} class="kpi-group-cb mt-0.5 w-4 h-4 accent-indigo-600 cursor-pointer">
+                            <div class="flex-1">
+                                <span class="font-semibold text-indigo-700 mr-1.5">[${t.time}]</span>
+                                <span class="text-slate-800">${t.task}</span>
+                            </div>
+                        </label>
+                    `;
+                });
+            }
+
+            document.getElementById('kpiGroupModal').classList.remove('hidden');
+        }
+
+        function closeKpiGroupModal() {
+            document.getElementById('kpiGroupModal').classList.add('hidden');
+            editingGroupIndex = null;
+        }
+
+        function clearKpiGroupSelection() {
+            document.querySelectorAll('#kpiGroupChecklist .kpi-group-cb').forEach(cb => {
+                cb.checked = false;
+            });
+        }
+
+        function saveKpiGroupSelection() {
+            if (!isAdmin || editingGroupIndex === null) return;
+            const chosen = [];
+            document.querySelectorAll('#kpiGroupChecklist .kpi-group-cb:checked').forEach(cb => {
+                chosen.push(decodeURIComponent(cb.value));
+            });
+
+            kpiMatrix[editingGroupIndex].linkedTasks = chosen;
+            syncDataToSheet('saveMatrix', { matrix: kpiMatrix });
+            closeKpiGroupModal();
+            renderMatrixTable();
+            loadEvaluationForm();
+            updateDashboard();
+            alert('บันทึกการจัดกลุ่มหัวข้องานเข้ากับหัวข้อ KPI เรียบร้อยแล้ว');
         }
 
         function updateKpiMatrixMeta(index, field, value) {
@@ -1146,7 +1394,7 @@
                 return;
             }
 
-            kpiMatrix.push({ employee, seq, topic, weight, target });
+            kpiMatrix.push({ employee, seq, topic, weight, target, linkedTasks: [] });
             syncDataToSheet('saveMatrix', { matrix: kpiMatrix });
             closeKpiModal();
             renderMatrixTable();
@@ -1178,6 +1426,14 @@
             return { text: 'ต้องเร่งปรับปรุง', color: 'bg-rose-50 text-rose-700 font-semibold' };
         }
 
+        function getKpiCalculatedActual(emp, period, kpi) {
+            const linked = Array.isArray(kpi.linkedTasks) ? kpi.linkedTasks : [];
+            if (linked.length > 0) {
+                return getMonthlyDailyAverage(emp, period, linked);
+            }
+            return getMonthlyDailyAverage(emp, period, null);
+        }
+
         function updateDashboard() {
             const period = document.getElementById('filterPeriod').value;
             let summaryData = [];
@@ -1188,6 +1444,7 @@
                 const key = `${emp}_${period}`;
                 const evalRecord = evaluations[key];
                 const dailyAvg = getMonthlyDailyAverage(emp, period);
+                const kpis = kpiMatrix.filter(k => k.employee === emp);
                 let empScore = null;
 
                 if (evalRecord && evalRecord.items) {
@@ -1205,14 +1462,20 @@
                     }
                 }
 
-                if (empScore === null && dailyAvg !== null) {
-                    const kpis = kpiMatrix.filter(k => k.employee === emp);
-                    if (kpis.length > 0) {
-                        let sum = 0;
-                        kpis.forEach(kpi => {
-                            let s = calculateScore(dailyAvg, kpi.target, kpi.weight);
-                            if (s !== null) sum += s;
-                        });
+                if (empScore === null && kpis.length > 0) {
+                    let sum = 0;
+                    let hasAny = false;
+                    kpis.forEach(kpi => {
+                        const actualForKpi = getKpiCalculatedActual(emp, period, kpi);
+                        if (actualForKpi !== null) {
+                            let s = calculateScore(actualForKpi, kpi.target, kpi.weight);
+                            if (s !== null) {
+                                sum += s;
+                                hasAny = true;
+                            }
+                        }
+                    });
+                    if (hasAny) {
                         empScore = Math.round(sum * 100) / 100;
                     }
                 }
@@ -1275,7 +1538,6 @@
             const period = document.getElementById('evalPeriod').value;
             const key = `${emp}_${period}`;
             const evalRecord = evaluations[key] || { items: [] };
-            const dailyAvg = getMonthlyDailyAverage(emp, period);
 
             const kpis = kpiMatrix.filter(k => k.employee === emp);
             const tbody = document.getElementById('evaluationTableBody');
@@ -1284,16 +1546,23 @@
 
             kpis.forEach(kpi => {
                 let savedItem = evalRecord.items ? evalRecord.items.find(i => i.topic === kpi.topic) : null;
+                const linkedTasks = Array.isArray(kpi.linkedTasks) ? kpi.linkedTasks : [];
+                const autoActual = getKpiCalculatedActual(emp, period, kpi);
+
                 let actualVal = savedItem && savedItem.actual !== '' && savedItem.actual !== null
                     ? savedItem.actual
-                    : (dailyAvg !== null ? dailyAvg : '');
+                    : (autoActual !== null ? autoActual : '');
                 let remarkVal = savedItem ? savedItem.remark : '';
                 let score = calculateScore(actualVal, kpi.target, kpi.weight);
+
+                const groupNote = linkedTasks.length > 0
+                    ? `<div class="text-[10px] text-indigo-600 mt-1">กลุ่มงานที่ผูก (${linkedTasks.length} รายการ): ${linkedTasks.join(', ')}</div>`
+                    : `<div class="text-[10px] text-slate-400 mt-1">ไม่ได้ผูกกลุ่มเฉพาะ (อิงเฉลี่ยรายวันรวม)</div>`;
 
                 tbody.innerHTML += `
                     <tr class="hover:bg-slate-50" data-topic="${kpi.topic}" data-weight="${kpi.weight}" data-target="${kpi.target}">
                         <td class="px-3 py-3 text-center text-slate-500">${kpi.seq}</td>
-                        <td class="px-4 py-3 font-semibold text-slate-800">${kpi.topic}</td>
+                        <td class="px-4 py-3 font-semibold text-slate-800">${kpi.topic}${groupNote}</td>
                         <td class="px-3 py-3 text-center text-indigo-600 font-bold">${kpi.weight}%</td>
                         <td class="px-3 py-3 text-center text-slate-600">${kpi.target}%</td>
                         <td class="px-4 py-3 text-center bg-indigo-50/30">
@@ -1312,18 +1581,28 @@
         function applyDailyAverageToEvaluation(showAlert = false) {
             const emp = document.getElementById('evalEmployee').value;
             const period = document.getElementById('evalPeriod').value;
-            const dailyAvg = getMonthlyDailyAverage(emp, period);
+            const kpis = kpiMatrix.filter(k => k.employee === emp);
+            let updatedAny = false;
 
-            if (dailyAvg === null) {
-                if (showAlert) alert(`ไม่พบข้อมูลการบันทึกงานรายวันของ ${emp} ในเดือน ${period}`);
-                return;
-            }
-
-            document.querySelectorAll('#evaluationTableBody tr .actual-input').forEach(inp => {
-                inp.value = dailyAvg;
+            document.querySelectorAll('#evaluationTableBody tr').forEach(row => {
+                const topic = row.dataset.topic;
+                const kpiObj = kpis.find(k => k.topic === topic);
+                const val = kpiObj ? getKpiCalculatedActual(emp, period, kpiObj) : getMonthlyDailyAverage(emp, period, null);
+                const inp = row.querySelector('.actual-input');
+                if (inp && val !== null) {
+                    inp.value = val;
+                    updatedAny = true;
+                }
             });
+
             recalculateForm();
-            if (showAlert) alert(`ดึงค่าเฉลี่ยรายวัน (${dailyAvg}%) ของ ${emp} ในเดือน ${period} ลงช่องผลจริงเรียบร้อยแล้ว`);
+            if (showAlert) {
+                if (updatedAny) {
+                    alert(`คำนวณผลจริงจากกลุ่มหัวข้องานรายวันของ ${emp} ในเดือน ${period} เรียบร้อยแล้ว`);
+                } else {
+                    alert(`ไม่พบข้อมูลการบันทึกงานรายวันของ ${emp} ในเดือน ${period}`);
+                }
+            }
         }
 
         function recalculateForm() {
