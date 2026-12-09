@@ -1532,6 +1532,183 @@
     tbody.prepend(tr);
   };
 })();
+        (function attachFollowupHandlers() {
+  window.addFollowupRow = window.addFollowupRow || function () {
+    const sectionHeading = Array.from(document.querySelectorAll('h2, h3, div'))
+      .find((el) => el.textContent && el.textContent.includes('งานที่ต้องติดตาม'));
+    const container = sectionHeading ? sectionHeading.closest('div').parentElement : document;
+    const tbody = container ? container.querySelector('tbody') : null;
+    if (!tbody) return;
+
+    const emptyRow = tbody.querySelector('tr td[colspan]');
+    if (emptyRow && emptyRow.parentElement) {
+      emptyRow.parentElement.remove();
+    }
+
+    const tr = document.createElement('tr');
+    tr.className = 'hover:bg-slate-50 followup-new-row';
+    tr.innerHTML = `
+      <td class="px-3 py-2 text-center">
+        <input type="checkbox" class="rounded border-slate-300 cursor-pointer" />
+      </td>
+      <td class="px-3 py-2 text-xs">
+        <input type="text" placeholder="ระบุงานที่ต้องติดตาม..." class="w-full border border-slate-300 rounded px-2 py-1 text-xs" />
+      </td>
+      <td class="px-3 py-2 text-xs text-center whitespace-nowrap">
+        <select class="border border-slate-300 rounded px-2 py-1 text-xs bg-white">
+          <option value="รอดำเนินการ">รอดำเนินการ</option>
+          <option value="กำลังทำ">กำลังทำ</option>
+          <option value="เสร็จแล้ว">เสร็จแล้ว</option>
+        </select>
+      </td>
+      <td class="px-3 py-2 text-xs">
+        <input type="text" placeholder="แหล่งที่มา..." class="w-full border border-slate-300 rounded px-2 py-1 text-xs" />
+      </td>
+      <td class="px-3 py-2 text-xs">
+        <input type="text" placeholder="หมายเหตุ..." class="w-full border border-slate-300 rounded px-2 py-1 text-xs" />
+      </td>
+      <td class="px-3 py-2 text-xs text-center whitespace-nowrap">
+        <button type="button" onclick="this.closest('tr').remove()" class="px-2 py-1 rounded bg-rose-50 text-rose-600 hover:bg-rose-100 text-[11px] cursor-pointer">
+          ลบ
+        </button>
+      </td>
+    `;
+
+    tbody.appendChild(tr);
+  };
+})();
+        (function attachDailyCompletionCheck() {
+  const LATE_STATUS_LABEL = 'ล่าช้า/มีปัญหา';
+
+  function parseTimeSlotMinutes(text) {
+    if (!text) return null;
+    const match = text.match(/(\d{1,2})[:.](\d{2})\s*[-–ถึง]\s*(\d{1,2})[:.](\d{2})/);
+    if (!match) return null;
+    const startMin = Number(match[1]) * 60 + Number(match[2]);
+    const endMin = Number(match[3]) * 60 + Number(match[4]);
+    return { startMin, endMin };
+  }
+
+  function isPastTimeSlot(row) {
+    const slotCell = row.cells[0];
+    const slot = parseTimeSlotMinutes(slotCell ? slotCell.textContent : '');
+    if (!slot) return false;
+    const now = new Date();
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    return nowMin > slot.endMin;
+  }
+
+  function setLateStatus(selectEl) {
+    if (!selectEl) return;
+    const exactOpt = Array.from(selectEl.options).find((o) =>
+      o.value.includes('ล่าช้า') || o.textContent.includes('ล่าช้า')
+    );
+    if (exactOpt) {
+      selectEl.value = exactOpt.value;
+    } else {
+      const opt = new Option(LATE_STATUS_LABEL, LATE_STATUS_LABEL, true, true);
+      selectEl.add(opt);
+      selectEl.value = LATE_STATUS_LABEL;
+    }
+    selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  function findNoteInput(row) {
+    return (
+      row.querySelector('input[type="text"], textarea') ||
+      (row.cells[5] ? row.cells[5].querySelector('input, textarea') : null)
+    );
+  }
+
+  function upgradeDailyRows() {
+    const tbody = document.querySelector('#tab-daily tbody, table tbody');
+    if (!tbody) return;
+
+    Array.from(tbody.querySelectorAll('tr')).forEach((row) => {
+      if (row.dataset.completionUpgraded === '1') return;
+      const numInput = row.querySelector('input[type="number"]');
+      const statusSelect = row.querySelector('select');
+      if (!numInput || !statusSelect) return;
+
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.className = 'w-4 h-4 accent-indigo-600 cursor-pointer daily-done-checkbox';
+      checkbox.checked = Number(numInput.value || 0) > 0;
+
+      numInput.style.display = 'none';
+      numInput.insertAdjacentElement('afterend', checkbox);
+
+      const syncCheckbox = () => {
+        numInput.value = checkbox.checked ? '1' : '0';
+        numInput.dispatchEvent(new Event('input', { bubbles: true }));
+        numInput.dispatchEvent(new Event('change', { bubbles: true }));
+
+        const noteInput = findNoteInput(row);
+        if (checkbox.checked && isPastTimeSlot(row)) {
+          setLateStatus(statusSelect);
+          row.dataset.requiresNote = '1';
+          if (noteInput && !noteInput.value.trim()) {
+            noteInput.classList.add('border-rose-500', 'ring-2', 'ring-rose-200');
+          }
+        } else {
+          row.dataset.requiresNote = '0';
+          if (noteInput) {
+            noteInput.classList.remove('border-rose-500', 'ring-2', 'ring-rose-200');
+          }
+        }
+      };
+
+      checkbox.addEventListener('change', syncCheckbox);
+      row.dataset.completionUpgraded = '1';
+    });
+  }
+
+  function validateBeforeSave(e) {
+    upgradeDailyRows();
+    const tbody = document.querySelector('#tab-daily tbody, table tbody');
+    if (!tbody) return;
+
+    for (const row of Array.from(tbody.querySelectorAll('tr'))) {
+      const cb = row.querySelector('.daily-done-checkbox');
+      const statusSelect = row.querySelector('select');
+      const isLate =
+        (statusSelect && (statusSelect.value.includes('ล่าช้า') || statusSelect.selectedOptions[0]?.textContent.includes('ล่าช้า'))) ||
+        (cb && cb.checked && isPastTimeSlot(row));
+
+      if (isLate) {
+        const noteInput = findNoteInput(row);
+        if (!noteInput || !noteInput.value.trim()) {
+          if (e) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+          if (noteInput) {
+            noteInput.classList.add('border-rose-500', 'ring-2', 'ring-rose-200');
+            noteInput.focus();
+          }
+          alert('รายการที่ทำเกินช่วงเวลาหรือสถานะล่าช้า/มีปัญหา จำเป็นต้องระบุ "หมายเหตุ / ปัญหาที่พบ" ก่อนกดบันทึกครับ');
+          return false;
+        }
+      }
+    }
+    return true;
+  }
+
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (btn && btn.textContent && btn.textContent.includes('บันทึกข้อมูลการทำงานประจำวัน')) {
+      validateBeforeSave(e);
+    }
+  }, true);
+
+  const observer = new MutationObserver(() => upgradeDailyRows());
+  observer.observe(document.body, { childList: true, subtree: true });
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', upgradeDailyRows);
+  } else {
+    upgradeDailyRows();
+  }
+})();
     </script>
 </body>
 </html>
