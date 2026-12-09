@@ -1524,6 +1524,88 @@ function loadDailyForm() {
     }).join('');
   }
 }
+        function loadDailyForm() {
+  if (typeof renderDailyLogs === 'function') {
+    renderDailyLogs();
+    return;
+  }
+  const tbody = document.getElementById('dailyFormBody');
+  if (!tbody) return;
+
+  const empSelect = document.getElementById('employeeSelect') || document.querySelector('select');
+  const dateInput = document.getElementById('dailyDateInput') || document.querySelector('input[type="date"]');
+  const empName = empSelect ? String(empSelect.value || '').trim() : '';
+  const selectedDate = dateInput ? String(dateInput.value || '').trim() : '';
+
+  const rawLogs =
+    (typeof dailyLogs !== 'undefined' && Array.isArray(dailyLogs) && dailyLogs) ||
+    (typeof data !== 'undefined' && data && Array.isArray(data.dailyLogs) && data.dailyLogs) ||
+    [];
+
+  let parsedEntries = [];
+  rawLogs.forEach((entry) => {
+    if (!Array.isArray(entry)) return;
+    const entryKey = String(entry[0] || '');
+    const entryEmp = String(entry[1] || '').trim();
+    const entryDateRaw = String(entry[2] || '');
+
+    const matchEmp = !empName || !entryEmp || entryEmp === empName || entryKey.startsWith(empName + '_');
+    const matchDate = !selectedDate || !entryDateRaw || entryKey.includes(selectedDate) || entryDateRaw.includes(selectedDate);
+    if (!matchEmp || !matchDate) return;
+
+    try {
+      const rawCell = entry[3];
+      const parsed = typeof rawCell === 'string' ? JSON.parse(rawCell) : rawCell;
+      if (Array.isArray(parsed)) {
+        parsedEntries = parsedEntries.concat(parsed);
+      } else if (parsed && typeof parsed === 'object') {
+        Object.entries(parsed).forEach(([k, v]) => {
+          parsedEntries.push(
+            v && typeof v === 'object' ? Object.assign({ topic: k }, v) : { topic: k, detail: String(v ?? '') }
+          );
+        });
+      }
+    } catch (e) {
+      if (entry[3]) parsedEntries.push({ detail: String(entry[3]) });
+    }
+  });
+
+  // ถ้ายังไม่พบ log ที่ตรงวัน/คน ให้ลองดึงรายการหลักจากตัวแปรที่มีในหน้าเว็บมาแสดงก่อน
+  if (!parsedEntries.length) {
+    const fallbackList =
+      (typeof dailyTasks !== 'undefined' && Array.isArray(dailyTasks) && dailyTasks) ||
+      (typeof kpiMatrix !== 'undefined' && Array.isArray(kpiMatrix) && kpiMatrix) ||
+      (typeof data !== 'undefined' && data && Array.isArray(data.matrix) && data.matrix) ||
+      [];
+    parsedEntries = empName
+      ? fallbackList.filter((item) => {
+          const owner = String((item && (item.employee || item.empName || item.name)) || '').trim();
+          return !owner || owner === empName;
+        })
+      : fallbackList;
+  }
+
+  tbody.innerHTML = parsedEntries.map((item) => {
+    const obj = item && typeof item === 'object' ? item : { detail: String(item || '') };
+    const timeSlot = obj.timeSlot || obj.time || obj.period || obj.schedule || '-';
+    const detail = obj.detail || obj.subTask || obj.task || obj.title || obj.topic || obj.kpi || '-';
+    const freq = obj.frequency || obj.freq || obj.cycle || '-';
+    const isDone = Boolean(obj.completed || obj.done || obj.onTime || obj.checked);
+    const statusText = obj.status || (isDone ? 'เสร็จตามเวลา' : 'รอดำเนินการ');
+    const remark = obj.remark || obj.note || obj.issue || obj.comment || '';
+
+    return `
+      <tr>
+        <td class="px-3 py-2 text-center text-xs">${timeSlot}</td>
+        <td class="px-4 py-2 text-xs">${detail}</td>
+        <td class="px-3 py-2 text-center text-xs">${freq}</td>
+        <td class="px-4 py-2 text-center"><input type="checkbox" ${isDone ? 'checked' : ''} class="rounded border-slate-300"></td>
+        <td class="px-4 py-2 text-center text-xs">${statusText}</td>
+        <td class="px-4 py-2 text-xs"><input type="text" value="${remark}" class="w-full border border-slate-200 rounded px-2 py-1 text-xs"></td>
+      </tr>
+    `;
+  }).join('');
+}
         </script>
 </body>
 </html>
