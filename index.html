@@ -1142,3 +1142,51 @@
                 focusTasks.splice(idx, 1);
                 renderFocusTable();
             }
+}
+        async function syncDataToSheet(action, payload) {
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action, ...payload })
+    });
+    const data = await res.json();
+    if (data && data.status === 'ok') {
+      if (typeof showToast === 'function') showToast('บันทึกข้อมูลสำเร็จ');
+    }
+    return data;
+  } catch (err) {
+    console.error('syncDataToSheet error:', err);
+    if (typeof showToast === 'function') showToast('บันทึกข้อมูลไม่สำเร็จ');
+  }
+}
+
+async function fetchSheetData(showToastFlag = false) {
+  const statusEl = document.getElementById('syncStatus');
+  if (statusEl) statusEl.textContent = '(กำลังดึงข้อมูล...)';
+
+  try {
+    const res = await fetch(API_URL);
+    const data = await res.json();
+
+    if (data && Array.isArray(data.focusTasks)) {
+      focusTasks = data.focusTasks;
+    } else if (data && data.config && Array.isArray(data.config.focusTasks)) {
+      focusTasks = data.config.focusTasks;
+    }
+
+    if (typeof renderFocusTable === 'function') renderFocusTable();
+    if (typeof renderAll === 'function') renderAll();
+
+    if (statusEl) statusEl.textContent = '(เชื่อมต่อแล้ว)';
+    if (showToastFlag && typeof showToast === 'function') {
+      showToast('ดึงข้อมูลล่าสุดแล้ว');
+    }
+  } catch (err) {
+    console.error('fetchSheetData error:', err);
+    if (statusEl) statusEl.textContent = '(ดึงข้อมูลไม่สำเร็จ)';
+  }
+}
+        </script>
+</body>
+</html>
