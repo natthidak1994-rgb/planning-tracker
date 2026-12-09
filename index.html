@@ -1348,6 +1348,51 @@ if (typeof renderAll !== 'function') {
     if (typeof renderMonthlySummary === 'function') renderMonthlySummary();
   }
 }
+        function validateAndLoadDailyDate() {
+  if (typeof loadDailyForm === 'function') {
+    loadDailyForm();
+  }
+}
+
+function loadDailyForm() {
+  if (typeof renderDailyLogs === 'function') {
+    renderDailyLogs();
+    return;
+  }
+  const tbody = document.getElementById('dailyFormBody');
+  if (!tbody) return;
+
+  const empSelect = document.getElementById('employeeSelect') || document.querySelector('select');
+  const empName = empSelect ? empSelect.value : '';
+  const sourceList =
+    (typeof dailyTasks !== 'undefined' && Array.isArray(dailyTasks) && dailyTasks) ||
+    (typeof kpiMatrix !== 'undefined' && Array.isArray(kpiMatrix) && kpiMatrix) ||
+    (typeof data !== 'undefined' && data && Array.isArray(data.matrix) && data.matrix) ||
+    [];
+
+  const filtered = empName
+    ? sourceList.filter((item) => !item.employee && !item.empName ? true : (item.employee || item.empName) === empName)
+    : sourceList;
+
+  if (!filtered.length) return;
+
+  tbody.innerHTML = filtered.map((row) => {
+    const timeSlot = row.timeSlot || row.time || row.period || '-';
+    const detail = row.task || row.title || row.detail || row.topic || row.kpi || '-';
+    const freq = row.frequency || row.freq || '-';
+    const remark = row.remark || row.note || '';
+    return `
+      <tr>
+        <td class="px-3 py-2 text-center text-xs">${timeSlot}</td>
+        <td class="px-4 py-2 text-xs">${detail}</td>
+        <td class="px-3 py-2 text-center text-xs">${freq}</td>
+        <td class="px-4 py-2 text-center"><input type="checkbox" class="rounded border-slate-300"></td>
+        <td class="px-4 py-2 text-center text-xs">รอดำเนินการ</td>
+        <td class="px-4 py-2 text-xs"><input type="text" value="${remark}" class="w-full border border-slate-200 rounded px-2 py-1 text-xs"></td>
+      </tr>
+    `;
+  }).join('');
+}
         </script>
 </body>
 </html>
