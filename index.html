@@ -1330,6 +1330,24 @@ if (typeof renderAll !== 'function') {
     if (typeof renderMonthlySummary === 'function') renderMonthlySummary();
   }
 }
+        function renderMatrixTable() {
+  // ป้องกันการเรียกวนซ้ำกับ renderAll
+}
+
+function loadDailyForm() {
+  if (typeof renderDailyLogs === 'function') {
+    renderDailyLogs();
+  }
+}
+
+if (typeof renderAll !== 'function') {
+  function renderAll() {
+    if (typeof renderFocusTable === 'function') renderFocusTable();
+    if (typeof renderDailyLogs === 'function') renderDailyLogs();
+    if (typeof renderDashboard === 'function') renderDashboard();
+    if (typeof renderMonthlySummary === 'function') renderMonthlySummary();
+  }
+}
         </script>
 </body>
 </html>
