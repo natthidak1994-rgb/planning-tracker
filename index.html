@@ -1795,6 +1795,152 @@
     hideFrequencyColumn();
   }
 })();
+        (function attachFocusCustomerColumn() {
+  function applyCustomerColumnToFocus() {
+    const focusSection = document.getElementById('tab-focus');
+    if (!focusSection) return;
+
+    const table = focusSection.querySelector('table');
+    if (!table) return;
+
+    const headers = Array.from(table.querySelectorAll('thead th'));
+    const targetIdx = headers.findIndex(
+      (th) => th.textContent && th.textContent.trim().includes('ผู้รับผิดชอบ')
+    );
+
+    if (targetIdx === -1) return;
+
+    headers[targetIdx].textContent = 'ชื่อลูกค้า';
+
+    table.querySelectorAll('tbody tr').forEach((tr) => {
+      const cell = tr.cells[targetIdx];
+      if (!cell) return;
+
+      const existingInput = cell.querySelector('input[data-focus-customer="1"]');
+      if (existingInput) return;
+
+      const selectEl = cell.querySelector('select');
+      const currentVal = selectEl
+        ? selectEl.value
+        : (cell.textContent || '').trim();
+
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.placeholder = 'ระบุชื่อลูกค้า...';
+      input.setAttribute('data-focus-customer', '1');
+      input.className = 'w-full border border-slate-300 rounded px-2 py-1 text-xs bg-white';
+      if (currentVal && currentVal !== 'พี่นกเล็ก' && currentVal !== 'หมิว' && currentVal !== 'เฟิน' && currentVal !== 'หมิง' && currentVal !== 'วาวา') {
+        input.value = currentVal;
+      }
+
+      cell.innerHTML = '';
+      cell.appendChild(input);
+    });
+  }
+
+  const focusObs = new MutationObserver(() => applyCustomerColumnToFocus());
+  focusObs.observe(document.body, { childList: true, subtree: true });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', applyCustomerColumnToFocus);
+  } else {
+    applyCustomerColumnToFocus();
+  }
+})();
+        (function attachFocusAckAutoStatus() {
+  function getCurrentAckUser() {
+    const focusSection = document.getElementById('tab-focus');
+    if (!focusSection) return '';
+    const selects = Array.from(focusSection.querySelectorAll('select'));
+    const ackSelect = selects.find((s) => !s.closest('tbody'));
+    return ackSelect ? String(ackSelect.value || '').trim() : '';
+  }
+
+  function applyStatusValue(row, isDone, ackBy) {
+    const nextStatus = isDone ? 'เสร็จแล้ว' : 'รอดำเนินการ';
+    const selects = Array.from(row.querySelectorAll('select'));
+    const statusSelect = selects.find((s) =>
+      Array.from(s.options).some(
+        (o) =>
+          o.value.includes('รอดำเนินการ') ||
+          o.textContent.includes('รอดำเนินการ') ||
+          o.value.includes('เสร็จแล้ว') ||
+          o.textContent.includes('เสร็จแล้ว')
+      )
+    );
+
+    if (statusSelect) {
+      const targetOpt = Array.from(statusSelect.options).find(
+        (o) => o.value === nextStatus || o.textContent.trim() === nextStatus
+      );
+      if (targetOpt) {
+        statusSelect.value = targetOpt.value;
+      } else {
+        const opt = new Option(nextStatus, nextStatus, true, true);
+        statusSelect.add(opt);
+        statusSelect.value = nextStatus;
+      }
+      statusSelect.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    Array.from(row.cells || []).forEach((cell) => {
+      if (cell.querySelector('select, input, button')) return;
+      const txt = (cell.textContent || '').trim();
+      if (
+        txt === 'รอดำเนินการ' ||
+        txt === 'เสร็จแล้ว' ||
+        txt.startsWith('เสร็จแล้ว') ||
+        txt.startsWith('รอดำเนินการ')
+      ) {
+        cell.textContent = isDone && ackBy ? `${nextStatus} (${ackBy})` : nextStatus;
+      }
+    });
+
+    if (isDone && ackBy) {
+      row.dataset.ackedBy = ackBy;
+    } else {
+      delete row.dataset.ackedBy;
+    }
+  }
+
+  function syncFocusRows() {
+    const focusSection = document.getElementById('tab-focus');
+    if (!focusSection) return;
+
+    const defaultAckUser = getCurrentAckUser();
+    const rows = Array.from(focusSection.querySelectorAll('tbody tr'));
+
+    rows.forEach((row) => {
+      if (!row.dataset.defaultPendingSet) {
+        const hasCheckbox = Boolean(row.querySelector('input[type="checkbox"]'));
+        const checked = Boolean(row.querySelector('input[type="checkbox"]:checked'));
+        if (!hasCheckbox || !checked) {
+          applyStatusValue(row, false, '');
+        }
+        row.dataset.defaultPendingSet = '1';
+      }
+
+      const checkboxes = Array.from(row.querySelectorAll('input[type="checkbox"]'));
+      checkboxes.forEach((cb) => {
+        if (cb.dataset.ackBound) return;
+        cb.addEventListener('change', () => {
+          const ackUser = getCurrentAckUser() || defaultAckUser;
+          applyStatusValue(row, cb.checked, ackUser);
+        });
+        cb.dataset.ackBound = '1';
+      });
+    });
+  }
+
+  const focusAckObs = new MutationObserver(() => syncFocusRows());
+  focusAckObs.observe(document.body, { childList: true, subtree: true });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', syncFocusRows);
+  } else {
+    syncFocusRows();
+  }
+})();
     </script>
 </body>
 </html>
