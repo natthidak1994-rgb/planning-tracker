@@ -458,7 +458,53 @@
                     </table>
                 </div>
             </div>
-        </section>
+        </section><!-- Tab: ติดตามงานโฟกัส -->
+<section id="tab-focus" class="hidden max-w-7xl mx-auto w-full px-4 py-6 space-y-5">
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+    <div>
+      <h2 class="text-lg font-bold text-slate-800">ติดตามงานโฟกัส</h2>
+      <p class="text-xs text-slate-500 mt-0.5">แสดงรายการงานโฟกัส สถานะการดำเนินงาน และผู้รับผิดชอบจากฐานข้อมูล</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <select id="focusEmployeeFilter" onchange="renderFocusTab()" class="border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-700 bg-white">
+        <option value="ALL">พนักงานทั้งหมด</option>
+        <option value="หมิว">หมิว</option>
+        <option value="เฟิน">เฟิน</option>
+        <option value="หมิง">หมิง</option>
+        <option value="วาวา">วาวา</option>
+      </select>
+      <select id="focusStatusFilter" onchange="renderFocusTab()" class="border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-700 bg-white">
+        <option value="ALL">ทุกสถานะ</option>
+        <option value="เสร็จตามเวลา">เสร็จตามเวลา</option>
+        <option value="รอดำเนินการ">รอดำเนินการ</option>
+        <option value="ล่าช้า/มีปัญหา">ล่าช้า/มีปัญหา</option>
+      </select>
+      <button type="button" onclick="fetchSheetData(true)" class="px-3.5 py-2 rounded-lg text-xs font-medium bg-indigo-600 text-white hover:bg-indigo-700 cursor-pointer">
+        รีเฟรชข้อมูลโฟกัส
+      </button>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-slate-200 text-xs">
+        <thead class="bg-slate-50 text-slate-600 font-semibold">
+          <tr>
+            <th class="px-4 py-3 text-left">วันที่</th>
+            <th class="px-4 py-3 text-left">พนักงาน</th>
+            <th class="px-4 py-3 text-left">หัวข้องานโฟกัส</th>
+            <th class="px-4 py-3 text-center">สถานะ</th>
+            <th class="px-4 py-3 text-left">หมายเหตุ / ปัญหาที่พบ</th>
+          </tr>
+        </thead>
+        <tbody id="focusTableBody" class="divide-y divide-slate-100 text-slate-700">
+          <tr>
+            <td colspan="5" class="px-4 py-8 text-center text-slate-400">กำลังโหลดข้อมูลงานโฟกัส...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
     </main>
 
     <!-- Modal for Admin Login -->
@@ -1298,6 +1344,130 @@
             switchTab('daily');
             fetchSheetData(false);
         });
+        (function enableFocusTabSupport() {
+  const originalSwitchTab = window.switchTab;
+
+  window.switchTab = function (tabName) {
+    if (typeof originalSwitchTab === 'function') {
+      originalSwitchTab(tabName);
+    }
+
+    const focusSection = document.getElementById('tab-focus');
+    const navFocusBtn = document.getElementById('nav-focus');
+
+    if (focusSection) {
+      if (tabName === 'focus') {
+        focusSection.classList.remove('hidden');
+        renderFocusTab();
+      } else {
+        focusSection.classList.add('hidden');
+      }
+    }
+
+    if (navFocusBtn) {
+      if (tabName === 'focus') {
+        navFocusBtn.classList.add('bg-white/15', 'text-white', 'font-semibold');
+        navFocusBtn.classList.remove('text-indigo-200');
+      } else {
+        navFocusBtn.classList.remove('bg-white/15', 'text-white', 'font-semibold');
+        navFocusBtn.classList.add('text-indigo-200');
+      }
+    }
+  };
+
+  function collectFocusRows() {
+    const rows = [];
+    const candidateSources = [
+      window.focusTasks,
+      window.focusData,
+      window.focusLogs,
+      window.sheetData && window.sheetData.focus,
+      window.allLogs,
+      window.dailyLogs
+    ];
+
+    for (const src of candidateSources) {
+      if (!src) continue;
+      if (Array.isArray(src)) {
+        src.forEach((item) => {
+          if (!item || typeof item !== 'object') return;
+          const textBlob = JSON.stringify(item);
+          if (src === window.focusTasks || src === window.focusData || src === window.focusLogs || /โฟกัส|focus/i.test(textBlob)) {
+            rows.push({
+              date: item.date || item.วันที่ || '-',
+              employee: item.employee || item.emp || item.พนักงาน || item.ผู้บันทึก || '-',
+              task: item.task || item.title || item.หัวข้อ || item.รายละเอียด || '-',
+              status: item.status || item.สถานะ || (item.completed ? 'เสร็จตามเวลา' : 'รอดำเนินการ'),
+              note: item.note || item.remark || item.หมายเหตุ || '-'
+            });
+          }
+        });
+      } else if (typeof src === 'object') {
+        Object.entries(src).forEach(([key, val]) => {
+          if (Array.isArray(val)) {
+            val.forEach((item) => {
+              if (!item || typeof item !== 'object') return;
+              const textBlob = JSON.stringify(item);
+              if (/โฟกัส|focus/i.test(key) || /โฟกัส|focus/i.test(textBlob)) {
+                rows.push({
+                  date: item.date || item.วันที่ || '-',
+                  employee: item.employee || item.emp || item.พนักงาน || key,
+                  task: item.task || item.title || item.หัวข้อ || item.รายละเอียด || '-',
+                  status: item.status || item.สถานะ || (item.completed ? 'เสร็จตามเวลา' : 'รอดำเนินการ'),
+                  note: item.note || item.remark || item.หมายเหตุ || '-'
+                });
+              }
+            });
+          }
+        });
+      }
+      if (rows.length > 0) break;
+    }
+
+    return rows;
+  }
+
+  window.renderFocusTab = function () {
+    const tbody = document.getElementById('focusTableBody');
+    if (!tbody) return;
+
+    const empFilter = document.getElementById('focusEmployeeFilter')?.value || 'ALL';
+    const statusFilter = document.getElementById('focusStatusFilter')?.value || 'ALL';
+
+    const filtered = collectFocusRows().filter((r) => {
+      const matchEmp = empFilter === 'ALL' || String(r.employee).includes(empFilter);
+      const matchStatus = statusFilter === 'ALL' || String(r.status).includes(statusFilter);
+      return matchEmp && matchStatus;
+    });
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="5" class="px-4 py-8 text-center text-slate-400">
+            ยังไม่มีข้อมูลงานโฟกัสที่ตรงกับเงื่อนไข หรือชีตยังไม่ได้ส่งรายการงานโฟกัสมา
+          </td>
+        </tr>
+      `;
+      return;
+    }
+
+    tbody.innerHTML = filtered
+      .map(
+        (r) => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-3 whitespace-nowrap">${r.date}</td>
+          <td class="px-4 py-3 whitespace-nowrap font-medium text-slate-800">${r.employee}</td>
+          <td class="px-4 py-3">${r.task}</td>
+          <td class="px-4 py-3 text-center whitespace-nowrap">
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-100 text-slate-700">${r.status}</span>
+          </td>
+          <td class="px-4 py-3 text-slate-500">${r.note}</td>
+        </tr>
+      `
+      )
+      .join('');
+  };
+})();
     </script>
 </body>
 </html>
