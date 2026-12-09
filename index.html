@@ -1941,6 +1941,71 @@
     syncFocusRows();
   }
 })();
+        (function attachAdminOnlyKpiGroupingGuard() {
+  function isAdminLoggedIn() {
+    const logoutBtn = Array.from(document.querySelectorAll('button')).find(
+      (b) => b.textContent && b.textContent.includes('ออกจากระบบแอดมิน') && !b.classList.contains('hidden')
+    );
+    if (logoutBtn && logoutBtn.offsetParent !== null) return true;
+    if (window.isAdmin === true || window.isAdminMode === true) return true;
+    return false;
+  }
+
+  function enforceAdminKpiGroupLock() {
+    const admin = isAdminLoggedIn();
+    const cells = document.querySelectorAll('td[data-kpi-group-cell="1"]');
+
+    cells.forEach((cell) => {
+      const sel = cell.querySelector('select');
+      let badge = cell.querySelector('span[data-kpi-readonly-badge="1"]');
+
+      if (!sel) return;
+
+      if (admin) {
+        sel.style.display = '';
+        sel.disabled = false;
+        if (badge) badge.style.display = 'none';
+      } else {
+        sel.style.display = 'none';
+        sel.disabled = true;
+        if (!badge) {
+          badge = document.createElement('span');
+          badge.setAttribute('data-kpi-readonly-badge', '1');
+          badge.className = 'inline-block px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600';
+          cell.appendChild(badge);
+        }
+        badge.textContent = sel.value || 'KPI หลัก (Core KPI)';
+        badge.style.display = 'inline-block';
+      }
+    });
+
+    const groupBar = document.getElementById('kpiGroupSummaryBadge')?.parentElement;
+    if (groupBar) {
+      let lockHint = document.getElementById('kpiAdminOnlyHint');
+      if (!admin) {
+        if (!lockHint) {
+          lockHint = document.createElement('span');
+          lockHint.id = 'kpiAdminOnlyHint';
+          lockHint.className = 'text-[11px] text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md';
+          lockHint.textContent = '🔒 การจัดกลุ่ม KPI แก้ไขได้เฉพาะสิทธิ์แอดมิน';
+          groupBar.appendChild(lockHint);
+        }
+        lockHint.style.display = 'inline-block';
+      } else if (lockHint) {
+        lockHint.style.display = 'none';
+      }
+    }
+  }
+
+  const guardObs = new MutationObserver(() => enforceAdminKpiGroupLock());
+  guardObs.observe(document.body, { childList: true, subtree: true, attributes: true });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', enforceAdminKpiGroupLock);
+  } else {
+    enforceAdminKpiGroupLock();
+  }
+})();
     </script>
 </body>
 </html>
