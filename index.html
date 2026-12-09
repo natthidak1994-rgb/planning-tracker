@@ -1468,6 +1468,70 @@
       .join('');
   };
 })();
+        (function attachFocusHandlers() {
+  window.renderFocusTable = function () {
+    if (typeof window.renderFocusTab === 'function') {
+      window.renderFocusTab();
+    }
+  };
+
+  window.addFocusTaskRow = function () {
+    const tbody =
+      document.querySelector('#tab-focus tbody') ||
+      document.getElementById('focusTableBody');
+
+    if (!tbody) return;
+
+    const emptyRow = tbody.querySelector('tr td[colspan]');
+    if (emptyRow && emptyRow.parentElement) {
+      emptyRow.parentElement.remove();
+    }
+
+    const now = new Date();
+    const dateStr = now.toISOString().slice(0, 10);
+    const timeStr = now.toTimeString().slice(0, 5);
+    const defaultEmp =
+      document.getElementById('focusEmployeeFilter')?.value &&
+      document.getElementById('focusEmployeeFilter').value !== 'ALL'
+        ? document.getElementById('focusEmployeeFilter').value
+        : 'พี่นกเล็ก';
+
+    const tr = document.createElement('tr');
+    tr.className = 'hover:bg-slate-50 focus-new-row';
+    tr.innerHTML = `
+      <td class="px-3 py-2 text-xs whitespace-nowrap">${dateStr} ${timeStr}</td>
+      <td class="px-3 py-2 text-xs whitespace-nowrap">
+        <select class="border border-slate-300 rounded px-2 py-1 text-xs bg-white">
+          <option value="พี่นกเล็ก" ${defaultEmp === 'พี่นกเล็ก' ? 'selected' : ''}>พี่นกเล็ก</option>
+          <option value="หมิว" ${defaultEmp === 'หมิว' ? 'selected' : ''}>หมิว</option>
+          <option value="เฟิน" ${defaultEmp === 'เฟิน' ? 'selected' : ''}>เฟิน</option>
+          <option value="หมิง" ${defaultEmp === 'หมิง' ? 'selected' : ''}>หมิง</option>
+          <option value="วาวา" ${defaultEmp === 'วาวา' ? 'selected' : ''}>วาวา</option>
+        </select>
+      </td>
+      <td class="px-3 py-2 text-xs">
+        <input type="text" placeholder="ระบุรายละเอียดงานโฟกัส..." class="w-full border border-slate-300 rounded px-2 py-1 text-xs" />
+      </td>
+      <td class="px-3 py-2 text-xs text-center whitespace-nowrap">
+        <select class="border border-slate-300 rounded px-2 py-1 text-xs bg-white">
+          <option value="รอดำเนินการ">รอดำเนินการ</option>
+          <option value="เสร็จตามเวลา">เสร็จตามเวลา</option>
+          <option value="ล่าช้า/มีปัญหา">ล่าช้า/มีปัญหา</option>
+        </select>
+      </td>
+      <td class="px-3 py-2 text-xs">
+        <input type="text" placeholder="หมายเหตุ / ลูกค้า..." class="w-full border border-slate-300 rounded px-2 py-1 text-xs" />
+      </td>
+      <td class="px-3 py-2 text-xs text-center whitespace-nowrap">
+        <button type="button" onclick="this.closest('tr').remove()" class="px-2 py-1 rounded bg-rose-50 text-rose-600 hover:bg-rose-100 text-[11px] cursor-pointer">
+          ลบแถว
+        </button>
+      </td>
+    `;
+
+    tbody.prepend(tr);
+  };
+})();
     </script>
 </body>
 </html>
