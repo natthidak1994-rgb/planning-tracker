@@ -1265,6 +1265,52 @@ function closeAuthModal() {
     modal.classList.add('hidden');
   }
 }
+        function verifyAdminLogin() {
+  const input = document.getElementById('adminPasswordInput');
+  const pass = input ? input.value.trim() : '';
+  const validPass =
+    (typeof ADMIN_PASSWORD !== 'undefined' && ADMIN_PASSWORD) ||
+    (typeof data !== 'undefined' && data && data.config && data.config.adminPassword) ||
+    'admin1234';
+
+  if (pass && pass === validPass) {
+    try { isAdmin = true; } catch (e) {}
+    window.isAdmin = true;
+    try { isAdminLoggedIn = true; } catch (e) {}
+    window.isAdminLoggedIn = true;
+
+    document.querySelectorAll('.admin-only, [data-admin-only="true"]').forEach((el) => {
+      el.classList.remove('hidden');
+    });
+
+    const modeBadge = document.getElementById('modeBadge') || document.getElementById('userModeLabel') || document.getElementById('roleBadge');
+    if (modeBadge) {
+      modeBadge.textContent = 'โหมดแอดมิน';
+    }
+
+    if (typeof closeAuthModal === 'function') closeAuthModal();
+    if (typeof updateAdminUI === 'function') updateAdminUI();
+    if (typeof renderAll === 'function') renderAll();
+    if (typeof showToast === 'function') showToast('เข้าสู่ระบบแอดมินสำเร็จ');
+  } else {
+    alert('รหัสผ่านแอดมินไม่ถูกต้อง');
+  }
+}
+
+function togglePasswordVisibility(inputId) {
+  const targetId = inputId || 'adminPasswordInput';
+  const el = document.getElementById(targetId);
+  if (el) {
+    el.type = el.type === 'password' ? 'text' : 'password';
+  }
+}
+
+function closeAuthModal() {
+  const modal = document.getElementById('adminLoginModal') || document.getElementById('authModal') || document.getElementById('loginModal');
+  if (modal) {
+    modal.classList.add('hidden');
+  }
+}
         </script>
 </body>
 </html>
