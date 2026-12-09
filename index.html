@@ -1393,6 +1393,69 @@ function loadDailyForm() {
     `;
   }).join('');
 }
+        function loadDailyForm() {
+  if (typeof renderDailyLogs === 'function') {
+    renderDailyLogs();
+    return;
+  }
+  const tbody = document.getElementById('dailyFormBody');
+  if (!tbody) return;
+
+  const empSelect = document.getElementById('employeeSelect') || document.querySelector('select');
+  const dateInput = document.getElementById('dailyDateInput') || document.querySelector('input[type="date"]');
+  const empName = empSelect ? empSelect.value : '';
+  const selectedDate = dateInput ? dateInput.value : '';
+
+  const sourceList =
+    (typeof dailyTasks !== 'undefined' && Array.isArray(dailyTasks) && dailyTasks) ||
+    (typeof kpiMatrix !== 'undefined' && Array.isArray(kpiMatrix) && kpiMatrix) ||
+    (typeof data !== 'undefined' && data && Array.isArray(data.matrix) && data.matrix) ||
+    [];
+
+  const savedLogs =
+    (typeof dailyLogs !== 'undefined' && Array.isArray(dailyLogs) && dailyLogs) ||
+    (typeof data !== 'undefined' && data && Array.isArray(data.dailyLogs) && data.dailyLogs) ||
+    (typeof data !== 'undefined' && data && Array.isArray(data.logs) && data.logs) ||
+    [];
+
+  const filtered = empName
+    ? sourceList.filter((item) => {
+        const owner = item.employee || item.empName || item.name || '';
+        return !owner || owner === empName;
+      })
+    : sourceList;
+
+  if (!filtered.length) return;
+
+  tbody.innerHTML = filtered.map((row) => {
+    const detail =
+      row.subTask || row.subTopic || row.condition || row.criteria ||
+      row.task || row.title || row.detail || row.topic || row.kpi || '-';
+    const matchedLog = savedLogs.find((log) => {
+      const sameEmp = !empName || (log.employee || log.empName || log.name) === empName;
+      const sameDate = !selectedDate || String(log.date || '').includes(selectedDate);
+      const logTopic = log.subTask || log.task || log.title || log.detail || log.topic || '';
+      return sameEmp && sameDate && logTopic && String(detail).includes(String(logTopic));
+    }) || {};
+
+    const timeSlot = matchedLog.timeSlot || matchedLog.time || row.timeSlot || row.time || row.period || row.schedule || '-';
+    const freq = matchedLog.frequency || matchedLog.freq || row.frequency || row.freq || row.cycle || '-';
+    const isDone = Boolean(matchedLog.completed || matchedLog.done || matchedLog.onTime);
+    const statusText = matchedLog.status || (isDone ? 'เสร็จตามเวลา' : 'รอดำเนินการ');
+    const remark = matchedLog.remark || matchedLog.note || matchedLog.issue || row.remark || row.note || '';
+
+    return `
+      <tr>
+        <td class="px-3 py-2 text-center text-xs">${timeSlot}</td>
+        <td class="px-4 py-2 text-xs">${detail}</td>
+        <td class="px-3 py-2 text-center text-xs">${freq}</td>
+        <td class="px-4 py-2 text-center"><input type="checkbox" ${isDone ? 'checked' : ''} class="rounded border-slate-300"></td>
+        <td class="px-4 py-2 text-center text-xs">${statusText}</td>
+        <td class="px-4 py-2 text-xs"><input type="text" value="${remark}" class="w-full border border-slate-200 rounded px-2 py-1 text-xs"></td>
+      </tr>
+    `;
+  }).join('');
+}
         </script>
 </body>
 </html>
