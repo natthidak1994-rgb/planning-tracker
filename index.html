@@ -1456,6 +1456,74 @@ function loadDailyForm() {
     `;
   }).join('');
 }
+        function loadDailyForm() {
+  if (typeof renderDailyLogs === 'function') {
+    renderDailyLogs();
+    return;
+  }
+  const tbody = document.getElementById('dailyFormBody');
+  if (!tbody) return;
+
+  const empSelect = document.getElementById('employeeSelect') || document.querySelector('select');
+  const dateInput = document.getElementById('dailyDateInput') || document.querySelector('input[type="date"]');
+  const empName = empSelect ? empSelect.value.trim() : '';
+  const selectedDate = dateInput ? dateInput.value.trim() : '';
+
+  const rawLogs =
+    (typeof dailyLogs !== 'undefined' && Array.isArray(dailyLogs) && dailyLogs) ||
+    (typeof data !== 'undefined' && data && Array.isArray(data.dailyLogs) && data.dailyLogs) ||
+    [];
+
+  // แกะสตริง JSON จากช่องที่ 3 ของแต่ละแถวใน dailyLogs
+  let parsedEntries = [];
+  rawLogs.forEach((entry) => {
+    if (!Array.isArray(entry)) return;
+    const entryKey = String(entry[0] || '');
+    const entryEmp = String(entry[1] || '').trim();
+    const entryDateRaw = String(entry[2] || '');
+    const matchEmp = !empName || entryEmp === empName || entryKey.startsWith(empName + '_');
+    const matchDate = !selectedDate || entryKey.includes(selectedDate) || entryDateRaw.includes(selectedDate);
+
+    if (!matchEmp || !matchDate) return;
+
+    let items = [];
+    try {
+      const parsed = typeof entry[3] === 'string' ? JSON.parse(entry[3]) : entry[3];
+      if (Array.isArray(parsed)) {
+        items = parsed;
+      } else if (parsed && typeof parsed === 'object') {
+        items = Object.entries(parsed).map(([k, v]) =>
+          typeof v === 'object' ? Object.assign({ topic: k }, v) : { topic: k, detail: String(v) }
+        );
+      }
+    } catch (e) {
+      if (entry[3]) items = [{ detail: String(entry[3]) }];
+    }
+    parsedEntries = parsedEntries.concat(items);
+  });
+
+  if (parsedEntries.length > 0) {
+    tbody.innerHTML = parsedEntries.map((item) => {
+      const timeSlot = item.timeSlot || item.time || item.period || item.schedule || '-';
+      const detail = item.detail || item.subTask || item.task || item.title || item.topic || item.kpi || '-';
+      const freq = item.frequency || item.freq || item.cycle || '-';
+      const isDone = Boolean(item.completed || item.done || item.onTime || item.checked);
+      const statusText = item.status || (isDone ? 'เสร็จตามเวลา' : 'รอดำเนินการ');
+      const remark = item.remark || item.note || item.issue || item.comment || '';
+
+      return `
+        <tr>
+          <td class="px-3 py-2 text-center text-xs">${timeSlot}</td>
+          <td class="px-4 py-2 text-xs">${detail}</td>
+          <td class="px-3 py-2 text-center text-xs">${freq}</td>
+          <td class="px-4 py-2 text-center"><input type="checkbox" ${isDone ? 'checked' : ''} class="rounded border-slate-300"></td>
+          <td class="px-4 py-2 text-center text-xs">${statusText}</td>
+          <td class="px-4 py-2 text-xs"><input type="text" value="${remark}" class="w-full border border-slate-200 rounded px-2 py-1 text-xs"></td>
+        </tr>
+      `;
+    }).join('');
+  }
+}
         </script>
 </body>
 </html>
