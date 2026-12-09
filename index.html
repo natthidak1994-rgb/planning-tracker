@@ -1212,6 +1212,23 @@ async function fetchSheetData(showToastFlag = false) {
     renderDailyLogs();
   }
 }
+        function toggleAuthModal() {
+  const modal = document.getElementById('adminLoginModal') || document.getElementById('authModal') || document.getElementById('loginModal');
+  if (modal) {
+    modal.classList.toggle('hidden');
+    return;
+  }
+  const pass = prompt('กรอกรหัสผ่านแอดมิน:');
+  if (pass !== null && typeof verifyAdminLogin === 'function') {
+    const input = document.getElementById('adminPasswordInput');
+    if (input) input.value = pass;
+    verifyAdminLogin();
+  }
+}
+
+function renderMatrixTable() {
+  if (typeof renderAll === 'function') renderAll();
+}
         </script>
 </body>
 </html>
