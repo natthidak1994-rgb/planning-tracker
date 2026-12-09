@@ -2265,17 +2265,7 @@
     },
     true
   );
-
-  const permObs = new MutationObserver(() => enforceFocusPermissionUI());
-  permObs.observe(document.body, { childList: true, subtree: true, attributes: true });
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', enforceFocusPermissionUI);
-  } else {
-    enforceFocusPermissionUI();
-  }
-})();
-    </script>
+  </script>
 </body>
 </html>
       
