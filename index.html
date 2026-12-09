@@ -1709,6 +1709,92 @@
     upgradeDailyRows();
   }
 })();
+        (function attachFrequencyHideAndStatusColor() {
+  function isLateStatusValue(val) {
+    const s = String(val || '').trim();
+    return s.includes('ล่าช้า') || s.includes('มีปัญหา') || s.includes('เกินเวลา');
+  }
+
+  function styleStatusSelect(selectEl) {
+    if (!selectEl) return;
+    const val = selectEl.value || selectEl.options[selectEl.selectedIndex]?.textContent || '';
+    selectEl.classList.remove(
+      'bg-rose-100',
+      'text-rose-800',
+      'border-rose-500',
+      'font-semibold',
+      'ring-2',
+      'ring-rose-200',
+      'bg-emerald-50',
+      'text-emerald-800',
+      'border-emerald-300',
+      'bg-white'
+    );
+
+    if (isLateStatusValue(val)) {
+      selectEl.classList.add(
+        'bg-rose-100',
+        'text-rose-800',
+        'border-rose-500',
+        'font-semibold',
+        'ring-2',
+        'ring-rose-200'
+      );
+      selectEl.style.backgroundColor = '#ffe4e6';
+      selectEl.style.color = '#9f1239';
+      selectEl.style.borderColor = '#f43f5e';
+      selectEl.style.fontWeight = '600';
+    } else if (val.includes('เรียบร้อย') || val.includes('เสร็จ')) {
+      selectEl.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-300');
+      selectEl.style.backgroundColor = '#ecfdf5';
+      selectEl.style.color = '#065f46';
+      selectEl.style.borderColor = '#6ee7b7';
+      selectEl.style.fontWeight = '500';
+    } else {
+      selectEl.classList.add('bg-white');
+      selectEl.style.backgroundColor = '';
+      selectEl.style.color = '';
+      selectEl.style.borderColor = '';
+      selectEl.style.fontWeight = '';
+    }
+  }
+
+  function hideFrequencyColumn() {
+    const tables = document.querySelectorAll('#tab-daily table, table');
+    tables.forEach((table) => {
+      const headers = Array.from(table.querySelectorAll('thead th'));
+      const freqIdx = headers.findIndex((th) => th.textContent && th.textContent.trim().includes('ความถี่'));
+      if (freqIdx === -1) return;
+
+      if (headers[freqIdx]) {
+        headers[freqIdx].style.display = 'none';
+      }
+
+      table.querySelectorAll('tbody tr').forEach((tr) => {
+        if (tr.cells[freqIdx]) {
+          tr.cells[freqIdx].style.display = 'none';
+        }
+      });
+    });
+
+    document.querySelectorAll('select').forEach((sel) => {
+      styleStatusSelect(sel);
+      if (!sel.dataset.statusColorBound) {
+        sel.addEventListener('change', () => styleStatusSelect(sel));
+        sel.dataset.statusColorBound = '1';
+      }
+    });
+  }
+
+  const obs = new MutationObserver(() => hideFrequencyColumn());
+  obs.observe(document.body, { childList: true, subtree: true });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', hideFrequencyColumn);
+  } else {
+    hideFrequencyColumn();
+  }
+})();
     </script>
 </body>
 </html>
