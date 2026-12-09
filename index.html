@@ -2006,6 +2006,71 @@
     enforceAdminKpiGroupLock();
   }
 })();
+        (function attachDashboardDatePickerForced() {
+  function injectDatePicker() {
+    if (document.getElementById('dashboardDateFilterInput')) return;
+
+    const allEls = Array.from(document.querySelectorAll('label, span, div, h2, h3'));
+    const anchor = allEls.find(
+      (el) =>
+        el.children.length === 0 &&
+        el.textContent &&
+        el.textContent.includes('รอบเดือน/ปี')
+    );
+
+    const host = anchor ? anchor.parentElement : null;
+    if (!host) return;
+
+    const box = document.createElement('div');
+    box.id = 'dashboardDateFilterBox';
+    box.className = 'inline-flex items-center gap-2 ml-3';
+    box.innerHTML = `
+      <span class="text-xs font-medium text-slate-600">เลือกวันที่:</span>
+      <input type="date" id="dashboardDateFilterInput" class="border border-slate-300 rounded-lg px-2 py-1 text-xs bg-white text-slate-800" />
+      <button type="button" id="dashboardClearDateBtn" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs text-slate-700 cursor-pointer">
+        ล้างวัน
+      </button>
+    `;
+
+    host.appendChild(box);
+
+    const dateInput = document.getElementById('dashboardDateFilterInput');
+    const clearBtn = document.getElementById('dashboardClearDateBtn');
+
+    const applyFilter = () => {
+      const val = dateInput.value;
+      const tables = Array.from(document.querySelectorAll('table'));
+      const targetTable = tables.find((t) => (t.textContent || '').includes('เฉลี่ยรายวัน'));
+      if (!targetTable) return;
+
+      targetTable.querySelectorAll('tbody tr').forEach((tr) => {
+        if (!val) {
+          tr.style.display = '';
+          return;
+        }
+        const parts = val.split('-');
+        const dmy = parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : '';
+        const txt = tr.textContent || '';
+        tr.style.display = txt.includes(val) || (dmy && txt.includes(dmy)) ? '' : 'none';
+      });
+    };
+
+    dateInput.addEventListener('change', applyFilter);
+    clearBtn.addEventListener('click', () => {
+      dateInput.value = '';
+      applyFilter();
+    });
+  }
+
+  const ob = new MutationObserver(() => injectDatePicker());
+  ob.observe(document.body, { childList: true, subtree: true });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', injectDatePicker);
+  } else {
+    injectDatePicker();
+  }
+})();
     </script>
 </body>
 </html>
