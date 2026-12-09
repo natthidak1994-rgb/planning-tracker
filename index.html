@@ -559,13 +559,10 @@
     </div>
 
     <script>
-        const API_URL = "https://script.google.com/macros/s/AKfycbxbA8lqo9ak03kwDwJE6xQCyvys37mAQ8Z3ejEAloglMCb69nudNBo5hIKopBDgTIsz/exec";
+  <script>
+        const API_URL = "https://script.google.com/macros/s/AKfycbwYPvK_QWB03G7vfOb3vRu6JWeMxUR-Pdf4ufD-o2ptc1zxWI5vVITEjX9hUI02rgl2/exec";
         let isAdmin = localStorage.getItem('planning_is_admin') === 'true';
-        let isNoklek = localStorage.getItem('planning_is_noklek') === 'true';
         const ADMIN_SECRET_CODE = "admin1234";
-        const NOKLEK_SECRET_CODE = "noklek1234";
-        const EMPLOYEES = ['หมิว', 'เฟิน', 'หมิง', 'วาวา'];
-        let editingGroupIndex = null;
 
         let dailyTaskTemplates = {
             "หมิว": [
@@ -628,984 +625,681 @@
         };
 
         let kpiMatrix = [
-            { employee: "หมิว", seq: 1, topic: "ส่งมอบรายงานตามกำหนดและถูกต้อง", weight: 30, target: 95, linkedTasks: [] },
-            { employee: "หมิว", seq: 2, topic: "ประสิทธิภาพการวางแผนผลิตประจำวัน", weight: 40, target: 90, linkedTasks: [] },
-            { employee: "หมิว", seq: 3, topic: "ความถูกต้องของการตัด Picking list", weight: 30, target: 95, linkedTasks: [] },
-            { employee: "เฟิน", seq: 1, topic: "ส่งมอบรายงาน Reported as finished ตรงเวลา", weight: 30, target: 95, linkedTasks: [] },
-            { employee: "เฟิน", seq: 2, topic: "การขอซื้อวัตถุดิบไม่ให้ขาดไลน์ผลิต", weight: 40, target: 95, linkedTasks: [] },
-            { employee: "เฟิน", seq: 3, topic: "การตรวจสอบพนักงาน on tablet", weight: 30, target: 90, linkedTasks: [] },
-            { employee: "หมิง", seq: 1, topic: "การดึงข้อมูล On Tablet ครบถ้วน", weight: 30, target: 95, linkedTasks: [] },
-            { employee: "หมิง", seq: 2, topic: "วางแผนงานล่วงหน้าแบบ Realtime", weight: 40, target: 90, linkedTasks: [] },
-            { employee: "หมิง", seq: 3, topic: "การทำเบิกอะไหล่ประกอบล่วงหน้า", weight: 30, target: 95, linkedTasks: [] },
-            { employee: "วาวา", seq: 1, topic: "ส่งมอบงานซ่อมและรายงานตรงเวลา", weight: 30, target: 95, linkedTasks: [] },
-            { employee: "วาวา", seq: 2, topic: "วางแผนงานท่อและตรวจสอบสูตรถูกต้อง", weight: 40, target: 95, linkedTasks: [] },
-            { employee: "วาวา", seq: 3, topic: "การสรุปชั่วโมงงานและปัญหาหน้างาน", weight: 30, target: 90, linkedTasks: [] }
+            { employee: "หมิว", seq: 1, topic: "ส่งมอบรายงานตามกำหนดและถูกต้อง", weight: 30, target: 95 },
+            { employee: "หมิว", seq: 2, topic: "ประสิทธิภาพการวางแผนผลิตประจำวัน", weight: 40, target: 90 },
+            { employee: "หมิว", seq: 3, topic: "ความถูกต้องของการตัด Picking list", weight: 30, target: 95 },
+            { employee: "เฟิน", seq: 1, topic: "ส่งมอบรายงาน Reported as finished ตรงเวลา", weight: 30, target: 95 },
+            { employee: "เฟิน", seq: 2, topic: "การขอซื้อวัตถุดิบไม่ให้ขาดไลน์ผลิต", weight: 40, target: 95 },
+            { employee: "เฟิน", seq: 3, topic: "การตรวจสอบพนักงาน on tablet", weight: 30, target: 90 },
+            { employee: "หมิง", seq: 1, topic: "การดึงข้อมูล On Tablet ครบถ้วน", weight: 30, target: 95 },
+            { employee: "หมิง", seq: 2, topic: "วางแผนงานล่วงหน้าแบบ Realtime", weight: 40, target: 90 },
+            { employee: "หมิง", seq: 3, topic: "การทำเบิกอะไหล่ประกอบล่วงหน้า", weight: 30, target: 95 },
+            { employee: "วาวา", seq: 1, topic: "ส่งมอบงานซ่อมและรายงานตรงเวลา", weight: 30, target: 95 },
+            { employee: "วาวา", seq: 2, topic: "วางแผนงานท่อและตรวจสอบสูตรถูกต้อง", weight: 40, target: 95 },
+            { employee: "วาวา", seq: 3, topic: "การสรุปชั่วโมงงานและปัญหาหน้างาน", weight: 30, target: 90 }
         ];
 
-        let focusTasks = [
-            { date: "", status1: "ต้องทำ", assignee: "พี่นกเล็ก", status2: "เสร็จแล้ว", detail: "โฟกัส 144QXS,TS792C,TS791D,O104AS,3120P1", customer: "", ackBy: "", ackAt: "", entryBy: "", entryAt: "" },
-            { date: "", status1: "ต้องทำ", assignee: "พี่นกเล็ก", status2: "เสร็จแล้ว", detail: "โฟกัส FBVHC-TS790C เนื่องจาก CRC โกยของ", customer: "", ackBy: "", ackAt: "", entryBy: "", entryAt: "" },
-            { date: "", status1: "ต้องทำ", assignee: "พี่นกเล็ก", status2: "ต้องทำ", detail: "FBVHB-E101AS,TTL04R /*รบกวนโฟกัสเร่งปล่อยตัดของใกล้หมด", customer: "", ackBy: "", ackAt: "", entryBy: "", entryAt: "" }
-        ];
-
-        let followupLogs = {};
         let evaluations = {};
         let dailyLogs = {};
 
-        function getNowDateTimeTH() {
-            const now = new Date();
-            const d = now.toLocaleDateString('th-TH', { year: 'numeric', month: '2-digit', day: '2-digit' });
-            const t = now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-            return `${d} ${t}`;
-        }
-
-        function getNoklekDirectUrl() {
-            const base = `${window.location.origin}${window.location.pathname}`;
-            return `${base}?staff=noklek`;
-        }
-
-        function updateNoklekUI() {
-            const linkEl = document.getElementById('noklekDirectLink');
-            if (linkEl) {
-                const url = getNoklekDirectUrl();
-                linkEl.href = url;
-                linkEl.innerText = url;
-            }
-
-            const badge = document.getElementById('noklekSessionBadge');
-            const btn = document.getElementById('noklekAuthBtn');
-            if (isNoklek) {
-                if (badge) {
-                    badge.innerText = "✅ เข้าสู่ระบบในนาม พี่นกเล็ก แล้ว";
-                    badge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300";
-                }
-                if (btn) {
-                    btn.innerText = "ออกจากโหมดพี่นกเล็ก";
-                }
-            } else {
-                if (badge) {
-                    badge.innerText = "ยังไม่ได้เข้าสู่ระบบในนามพี่นกเล็ก";
-                    badge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white text-amber-800 border border-amber-300";
-                }
-                if (btn) {
-                    btn.innerText = "🔑 เข้าสู่ระบบเป็นพี่นกเล็ก";
-                }
-            }
-        }
-
-        function openNoklekAuthModal() {
-            if (isNoklek) {
-                if (confirm('ต้องการออกจากโหมดผู้กรอก พี่นกเล็ก ใช่หรือไม่?')) {
-                    isNoklek = false;
-                    localStorage.setItem('planning_is_noklek', 'false');
-                    updateNoklekUI();
-                }
-                return;
-            }
-            document.getElementById('noklekPasswordInput').value = '';
-            document.getElementById('noklekAuthModal').classList.remove('hidden');
-            document.getElementById('noklekPasswordInput').focus();
-        }
-
-        function closeNoklekAuthModal() {
-            document.getElementById('noklekAuthModal').classList.add('hidden');
-        }
-
-        function verifyNoklekLogin() {
-            const inputPass = document.getElementById('noklekPasswordInput').value;
-            if (inputPass === NOKLEK_SECRET_CODE || inputPass === ADMIN_SECRET_CODE) {
-                isNoklek = true;
-                localStorage.setItem('planning_is_noklek', 'true');
-                closeNoklekAuthModal();
-                updateNoklekUI();
-                alert('✅ เข้าสู่ระบบผู้กรอกงานโฟกัส (พี่นกเล็ก) สำเร็จ! รายการที่กรอกหรือแก้ไขจะบันทึกวันและเวลาให้อัตโนมัติ');
-            } else {
-                alert('❌ รหัสผ่านพี่นกเล็กไม่ถูกต้อง');
-            }
-        }
-
-        function copyNoklekLink() {
-            const url = getNoklekDirectUrl();
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(url).then(() => {
-                    alert('คัดลอกลิงก์ของพี่นกเล็กเรียบร้อยแล้ว:\n' + url);
-                }).catch(() => {
-                    prompt('คัดลอกลิงก์ของพี่นกเล็ก:', url);
-                });
-            } else {
-                prompt('คัดลอกลิงก์ของพี่นกเล็ก:', url);
-            }
-        }
-
-        function getLocalDateStr(offsetDays = 0) {
-            const d = new Date();
-            d.setDate(d.getDate() + offsetDays);
-            const y = d.getFullYear();
-            const m = String(d.getMonth() + 1).padStart(2, '0');
-            const day = String(d.getDate()).padStart(2, '0');
-            return `${y}-${m}-${day}`;
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
         }
 
         function parseEndTime(timeStr) {
             if (!timeStr) return { hour: 23, minute: 59 };
-            let parts = timeStr.split('-');
+            let parts = String(timeStr).split('-');
             let endPart = parts.length > 1 ? parts[1].trim() : parts[0].trim();
-            if (endPart.includes('เป็นต้นไป') || endPart.includes('เลิกงาน')) {
+            if (endPart.includes('เป็นต้นไป') || endPart.includes('เลิกงาน') || endPart.includes('งานประจำวัน')) {
                 return { hour: 20, minute: 0 };
             }
             let timeNums = endPart.split('.');
-            let h = parseInt(timeNums[0]) || 18;
-            let m = parseInt(timeNums[1]) || 0;
-            return { hour: h, minute: m };
+            let h = parseInt(timeNums[0], 10);
+            let m = parseInt(timeNums[1], 10);
+            return {
+                hour: Number.isNaN(h) ? 18 : h,
+                minute: Number.isNaN(m) ? 0 : m
+            };
         }
 
-        function isPastScheduledTime(timeStr, dateStr) {
-            const now = new Date();
-            const todayStr = getLocalDateStr(0);
-            if (dateStr < todayStr) return true;
-            if (dateStr > todayStr) return false;
-            const deadline = parseEndTime(timeStr);
-            const curH = now.getHours();
-            const curM = now.getMinutes();
-            return curH > deadline.hour || (curH === deadline.hour && curM > deadline.minute);
-        }
+        function updateAuthUI() {
+            const indicator = document.getElementById('authIndicator');
+            const authText = document.getElementById('authText');
+            const authBtn = document.getElementById('authBtn');
+            const adminTaskBar = document.getElementById('adminTaskActionBar');
+            const adminColHeader = document.getElementById('adminColHeader');
+            const addKpiBtn = document.getElementById('addKpiBtn');
+            const matrixActionHeader = document.getElementById('matrixActionHeader');
 
-        function onCheckboxToggle(checkboxEl, timeStr, dateStr) {
-            const row = checkboxEl.closest('tr');
-            const statusSelect = row.querySelector('.daily-status');
-            const labelEl = row.querySelector('.check-label');
-            const noteInput = row.querySelector('.daily-note');
-
-            if (checkboxEl.checked) {
-                if (labelEl) {
-                    labelEl.innerText = "เสร็จ (100%)";
-                    labelEl.classList.remove('text-slate-500');
-                    labelEl.classList.add('text-emerald-700');
-                }
-                const late = isPastScheduledTime(timeStr, dateStr);
-                if (late && statusSelect.value === 'เรียบร้อย') {
-                    statusSelect.value = 'มีปัญหา/ล่าช้า';
-                    if (!noteInput.value) noteInput.value = 'ติ๊กเสร็จหลังเลยช่วงเวลาที่กำหนด';
-                } else if (!late) {
-                    statusSelect.value = 'เรียบร้อย';
-                }
+            if (isAdmin) {
+                if (indicator) indicator.className = "w-2.5 h-2.5 rounded-full bg-emerald-400";
+                if (authText) authText.innerText = "โหมดผู้ดูแลระบบ (Admin)";
+                if (authBtn) authBtn.innerText = "🔓 ออกจากระบบแอดมิน";
+                if (adminTaskBar) adminTaskBar.classList.remove('hidden');
+                if (adminColHeader) adminColHeader.classList.remove('hidden');
+                if (addKpiBtn) addKpiBtn.classList.remove('hidden');
+                if (matrixActionHeader) matrixActionHeader.classList.remove('hidden');
             } else {
-                if (labelEl) {
-                    labelEl.innerText = "ยังไม่เสร็จ (0%)";
-                    labelEl.classList.remove('text-emerald-700');
-                    labelEl.classList.add('text-slate-500');
-                }
-                if (isPastScheduledTime(timeStr, dateStr)) {
-                    statusSelect.value = 'มีปัญหา/ล่าช้า';
-                    if (!noteInput.value) noteInput.value = 'ระบบตั้งให้อัตโนมัติ: เลยเวลาตามกำหนด';
-                }
+                if (indicator) indicator.className = "w-2.5 h-2.5 rounded-full bg-amber-400";
+                if (authText) authText.innerText = "โหมดพนักงานทั่วไป";
+                if (authBtn) authBtn.innerText = "🔒 เข้าสู่ระบบแอดมิน";
+                if (adminTaskBar) adminTaskBar.classList.add('hidden');
+                if (adminColHeader) adminColHeader.classList.add('hidden');
+                if (addKpiBtn) addKpiBtn.classList.add('hidden');
+                if (matrixActionHeader) matrixActionHeader.classList.add('hidden');
             }
-            updateStatusStyle(statusSelect);
         }
 
-        function updateStatusStyle(selectEl) {
-            if (!selectEl) return;
-            if (selectEl.value === 'มีปัญหา/ล่าช้า') {
-                selectEl.classList.add('text-rose-600', 'font-bold');
+        function toggleAuthModal() {
+            if (isAdmin) {
+                if (confirm('ต้องการออกจากโหมดผู้ดูแลระบบใช่หรือไม่?')) {
+                    isAdmin = false;
+                    localStorage.setItem('planning_is_admin', 'false');
+                    updateAuthUI();
+                    renderAll();
+                }
+                return;
+            }
+            const modal = document.getElementById('authModal');
+            const input = document.getElementById('adminPasswordInput');
+            if (input) input.value = '';
+            if (modal) modal.classList.remove('hidden');
+            setTimeout(() => input && input.focus(), 50);
+        }
+
+        function closeAuthModal() {
+            const modal = document.getElementById('authModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function togglePasswordVisibility() {
+            const input = document.getElementById('adminPasswordInput');
+            if (!input) return;
+            input.type = input.type === 'password' ? 'text' : 'password';
+        }
+
+        function verifyAdminLogin() {
+            const input = document.getElementById('adminPasswordInput');
+            const code = input ? input.value.trim() : '';
+            if (code === ADMIN_SECRET_CODE) {
+                isAdmin = true;
+                localStorage.setItem('planning_is_admin', 'true');
+                closeAuthModal();
+                updateAuthUI();
+                renderAll();
+                alert('✅ เข้าสู่ระบบผู้ดูแลระบบเรียบร้อยแล้ว');
             } else {
-                selectEl.classList.remove('text-rose-600', 'font-bold');
+                alert('❌ รหัสผ่านแอดมินไม่ถูกต้อง');
             }
         }
 
-        function getFollowupsForUserDate(emp, dateStr) {
-            const exactKey = `${emp}_${dateStr}`;
-            if (Array.isArray(followupLogs[exactKey])) {
-                return followupLogs[exactKey].map(x => Object.assign({}, x));
-            }
+        function switchTab(tabName) {
+            const tabs = ['daily', 'dashboard', 'evaluation', 'matrix'];
+            tabs.forEach((t) => {
+                const sec = document.getElementById(`tab-${t}`);
+                const btn = document.getElementById(`nav-${t}`);
+                if (sec) sec.classList.toggle('hidden', t !== tabName);
+                if (btn) {
+                    if (t === tabName) {
+                        btn.className = "px-3 py-2 rounded-lg transition bg-white text-indigo-800 font-semibold cursor-pointer shadow-xs";
+                    } else {
+                        btn.className = "px-3 py-2 rounded-lg transition text-indigo-200 hover:text-white cursor-pointer";
+                    }
+                }
+            });
 
-            const prevDates = Object.keys(followupLogs)
-                .filter(k => {
-                    const parts = k.split('_');
-                    const name = parts[0];
-                    const dPart = parts.slice(1).join('_');
-                    return name === emp && dPart < dateStr;
-                })
-                .sort();
-
-            if (prevDates.length === 0) return [];
-            const latestPrevKey = prevDates[prevDates.length - 1];
-            const prevItems = followupLogs[latestPrevKey] || [];
-
-            return prevItems
-                .filter(it => !it.completed && it.task && it.task.trim() !== '')
-                .map(it => ({
-                    task: it.task,
-                    completed: false,
-                    status: it.status === 'เสร็จแล้ว' ? 'ต้องทำ' : (it.status || 'ค้างจากวันก่อนหน้า'),
-                    originDate: it.originDate || latestPrevKey.split('_').slice(1).join('_'),
-                    note: it.note || ''
-                }));
+            if (tabName === 'daily') loadDailyForm();
+            if (tabName === 'dashboard') updateDashboard();
+            if (tabName === 'evaluation') loadEvaluationForm();
+            if (tabName === 'matrix') renderMatrixTable();
         }
 
-        function renderFollowupTable(emp, dateStr) {
-            const empSpan = document.getElementById('followupEmpName');
-            if (empSpan) empSpan.innerText = emp;
+        function parseRawLogCell(rawVal) {
+            if (!rawVal) return {};
+            if (typeof rawVal === 'object' && !Array.isArray(rawVal)) return rawVal;
+            if (typeof rawVal === 'string') {
+                try {
+                    const parsed = JSON.parse(rawVal);
+                    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+                        return parsed;
+                    }
+                } catch (e) {}
+                // กรณีชีตเก็บหลาย JSON คั่นต่อกันในเซลล์เดียว เช่น {...},{...}
+                const wrapped = rawVal.trim().startsWith('[') ? rawVal : `[${rawVal}]`;
+                try {
+                    const arr = JSON.parse(wrapped);
+                    if (Array.isArray(arr)) {
+                        const merged = {};
+                        arr.forEach((obj) => {
+                            if (obj && typeof obj === 'object') Object.assign(merged, obj);
+                        });
+                        return merged;
+                    }
+                } catch (e) {}
+            }
+            return {};
+        }
 
-            const tbody = document.getElementById('followupTableBody');
+        async function fetchSheetData(manual = false) {
+            const statusEl = document.getElementById('syncStatus');
+            if (statusEl) statusEl.innerText = "(กำลังซิงค์...)";
+            try {
+                const timestamp = new Date().getTime();
+                const response = await fetch(`${API_URL}?action=getData&_=${timestamp}`);
+                const result = await response.json();
+
+                if (result.matrix && result.matrix.length > 1) {
+                    let loadedMatrix = [];
+                    for (let i = 1; i < result.matrix.length; i++) {
+                        let row = result.matrix[i];
+                        if (row && row[0]) {
+                            loadedMatrix.push({
+                                employee: String(row[0]).trim(),
+                                seq: Number(row[1]) || i,
+                                topic: String(row[2] || '').trim(),
+                                weight: Number(row[3]) || 0,
+                                target: Number(row[4]) || 0
+                            });
+                        }
+                    }
+                    if (loadedMatrix.length > 0) kpiMatrix = loadedMatrix;
+                }
+
+                if (result.dailyLogs && result.dailyLogs.length > 1) {
+                    dailyLogs = {};
+                    for (let i = 1; i < result.dailyLogs.length; i++) {
+                        let row = result.dailyLogs[i];
+                        if (row && row[0]) {
+                            const key = String(row[0]).trim();
+                            const parsedMap = parseRawLogCell(row[3]);
+                            if (!dailyLogs[key]) dailyLogs[key] = {};
+                            Object.assign(dailyLogs[key], parsedMap);
+                        }
+                    }
+                }
+
+                if (result.evaluations && result.evaluations.length > 1) {
+                    evaluations = {};
+                    for (let i = 1; i < result.evaluations.length; i++) {
+                        let row = result.evaluations[i];
+                        if (row && row[0]) {
+                            try {
+                                evaluations[String(row[0]).trim()] = JSON.parse(row[3]);
+                            } catch (e) {}
+                        }
+                    }
+                }
+
+                const now = new Date();
+                const timeStr = now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+                if (statusEl) statusEl.innerText = `(เชื่อมต่อสำเร็จ - ${timeStr})`;
+                renderAll();
+                if (manual) alert('🔄 ดึงข้อมูลล่าสุดจาก Google Sheets เรียบร้อยแล้ว!');
+            } catch (e) {
+                console.warn('Fetch sheet fallback:', e);
+                if (statusEl) statusEl.innerText = "(ใช้ข้อมูลออฟไลน์/สำรอง)";
+                renderAll();
+            }
+        }
+
+        async function syncToSheet(payload) {
+            if (!API_URL || API_URL.includes('YOUR_WEB_APP_URL')) return;
+            try {
+                await fetch(API_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+            } catch (e) {
+                console.warn('Sync POST error:', e);
+            }
+        }
+
+        function validateAndLoadDailyDate() {
+            loadDailyForm();
+        }
+
+        function loadDailyForm() {
+            const tbody = document.getElementById('dailyFormBody');
             if (!tbody) return;
-            tbody.innerHTML = '';
 
-            const items = getFollowupsForUserDate(emp, dateStr);
-            if (items.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-slate-400">ไม่มีรายการงานที่ต้องติดตามในวันนี้ (กดปุ่ม "+ เพิ่มงานที่ต้องติดตาม" เพื่อเพิ่ม)</td></tr>`;
+            const userSelect = document.getElementById('dailyUser');
+            const dateInput = document.getElementById('dailyDate');
+            const emp = userSelect ? userSelect.value : 'หมิว';
+            if (dateInput && !dateInput.value) {
+                const todayStr = new Date().toISOString().slice(0, 10);
+                dateInput.value = todayStr;
+            }
+            const dateVal = dateInput ? dateInput.value : '';
+            const logKey = `${emp}_${dateVal}`;
+            const savedForDay = dailyLogs[logKey] || {};
+
+            if (!dailyTaskTemplates[emp]) dailyTaskTemplates[emp] = [];
+            const tasks = dailyTaskTemplates[emp];
+
+            tbody.innerHTML = tasks.map((item, idx) => {
+                const taskName = item.task || '';
+                const rec = savedForDay[taskName] || {};
+                const actualVal = rec.actual !== undefined && rec.actual !== '' ? rec.actual : (rec.completed ? 100 : 0);
+                const statusVal = rec.status || 'รอดำเนินการ';
+                const noteVal = rec.note || '';
+                const delBtn = isAdmin
+                    ? `<td class="px-2 py-2 text-center"><button type="button" onclick="deleteTaskRow(${idx})" class="text-rose-600 hover:text-rose-800 font-bold cursor-pointer">🗑️</button></td>`
+                    : `<td class="px-2 py-2 text-center hidden"></td>`;
+
+                return `
+                    <tr class="hover:bg-slate-50/80">
+                        <td class="px-3 py-2 text-center font-medium text-slate-700">${escapeHtml(item.time || '-')}</td>
+                        <td class="px-4 py-2 text-slate-800">${escapeHtml(taskName)}</td>
+                        <td class="px-3 py-2 text-center text-slate-600">${escapeHtml(item.freq || '-')}</td>
+                        <td class="px-4 py-2 text-center">
+                            <input type="number" min="0" max="100" step="1" data-task="${escapeHtml(taskName)}" value="${escapeHtml(actualVal)}"
+                                class="daily-actual-input w-20 text-center border border-slate-300 rounded-lg px-2 py-1 text-xs font-semibold">
+                        </td>
+                        <td class="px-4 py-2 text-center">
+                            <select data-task-status="${escapeHtml(taskName)}" class="daily-status-select border border-slate-300 rounded-lg px-2 py-1 text-xs bg-white">
+                                <option value="รอดำเนินการ" ${statusVal === 'รอดำเนินการ' ? 'selected' : ''}>รอดำเนินการ</option>
+                                <option value="เรียบร้อย" ${statusVal === 'เรียบร้อย' || statusVal === 'เสร็จตามเวลา' ? 'selected' : ''}>เรียบร้อย</option>
+                                <option value="มีปัญหา/ล่าช้า" ${statusVal === 'มีปัญหา/ล่าช้า' ? 'selected' : ''}>มีปัญหา/ล่าช้า</option>
+                            </select>
+                        </td>
+                        <td class="px-4 py-2">
+                            <input type="text" data-task-note="${escapeHtml(taskName)}" value="${escapeHtml(noteVal)}"
+                                placeholder="ระบุหมายเหตุหรือสาเหตุ..." class="daily-note-input w-full border border-slate-300 rounded-lg px-2.5 py-1 text-xs">
+                        </td>
+                        ${delBtn}
+                    </tr>
+                `;
+            }).join('');
+
+            renderDailyHistory(emp);
+        }
+
+        function addNewTaskRow() {
+            if (!isAdmin) return alert('เฉพาะแอดมินเท่านั้นที่เพิ่มหัวข้องานได้');
+            const userSelect = document.getElementById('dailyUser');
+            const emp = userSelect ? userSelect.value : 'หมิว';
+            const time = prompt('ระบุช่วงเวลา (เช่น 9.00-10.00):', '9.00-10.00');
+            if (time === null) return;
+            const task = prompt('ระบุรายละเอียดหัวข้องานรายวัน:', '');
+            if (!task || !task.trim()) return;
+            const freq = prompt('ระบุความถี่ (เช่น ทุกวัน, ตามรอบ):', 'ทุกวัน') || 'ทุกวัน';
+
+            if (!dailyTaskTemplates[emp]) dailyTaskTemplates[emp] = [];
+            dailyTaskTemplates[emp].push({ time: time.trim(), task: task.trim(), freq: freq.trim() });
+            loadDailyForm();
+            syncToSheet({ action: 'saveTemplates', employee: emp, templates: dailyTaskTemplates[emp] });
+        }
+
+        function deleteTaskRow(index) {
+            if (!isAdmin) return alert('เฉพาะแอดมินเท่านั้นที่ลบหัวข้องานได้');
+            const userSelect = document.getElementById('dailyUser');
+            const emp = userSelect ? userSelect.value : 'หมิว';
+            if (!dailyTaskTemplates[emp] || !dailyTaskTemplates[emp][index]) return;
+            const target = dailyTaskTemplates[emp][index];
+            if (!confirm(`ยืนยันลบหัวข้องาน "${target.task}" ของ ${emp} ?`)) return;
+            dailyTaskTemplates[emp].splice(index, 1);
+            loadDailyForm();
+            syncToSheet({ action: 'saveTemplates', employee: emp, templates: dailyTaskTemplates[emp] });
+        }
+
+        function saveDailyLog() {
+            const userSelect = document.getElementById('dailyUser');
+            const dateInput = document.getElementById('dailyDate');
+            const emp = userSelect ? userSelect.value : 'หมิว';
+            const dateVal = dateInput ? dateInput.value : '';
+            if (!dateVal) return alert('กรุณาเลือกวันที่ก่อนบันทึก');
+
+            const logKey = `${emp}_${dateVal}`;
+            const mapData = {};
+
+            document.querySelectorAll('.daily-actual-input').forEach((inp) => {
+                const taskName = inp.getAttribute('data-task');
+                const actualNum = Math.max(0, Math.min(100, Number(inp.value) || 0));
+                const statusEl = document.querySelector(`.daily-status-select[data-task-status="${CSS.escape(taskName)}"]`);
+                const noteEl = document.querySelector(`.daily-note-input[data-task-note="${CSS.escape(taskName)}"]`);
+                let statusStr = statusEl ? statusEl.value : 'รอดำเนินการ';
+                if (actualNum >= 100 && statusStr === 'รอดำเนินการ') statusStr = 'เรียบร้อย';
+
+                mapData[taskName] = {
+                    completed: actualNum >= 100,
+                    actual: String(actualNum),
+                    status: statusStr,
+                    note: noteEl ? noteEl.value.trim() : ''
+                };
+            });
+
+            dailyLogs[logKey] = mapData;
+            renderDailyHistory(emp);
+            syncToSheet({
+                action: 'saveDailyLog',
+                key: logKey,
+                employee: emp,
+                date: dateVal,
+                logs: mapData
+            });
+            alert(`💾 บันทึกข้อมูลของ ${emp} วันที่ ${dateVal} เรียบร้อยแล้ว`);
+        }
+
+        function renderDailyHistory(selectedEmp) {
+            const tbody = document.getElementById('dailyHistoryBody');
+            if (!tbody) return;
+
+            const entries = Object.entries(dailyLogs)
+                .map(([key, obj]) => {
+                    const parts = key.split('_');
+                    const empName = parts[0] || '';
+                    const dateStr = parts.slice(1).join('_') || '';
+                    const vals = Object.values(obj || {});
+                    const count = vals.length;
+                    const avg = count > 0
+                        ? (vals.reduce((acc, cur) => acc + (Number(cur.actual) || (cur.completed ? 100 : 0)), 0) / count).toFixed(1)
+                        : '0.0';
+                    return { key, empName, dateStr, count, avg };
+                })
+                .filter((row) => !selectedEmp || row.empName === selectedEmp)
+                .sort((a, b) => b.dateStr.localeCompare(a.dateStr));
+
+            if (!entries.length) {
+                tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-6 text-center text-slate-400">ยังไม่มีประวัติการบันทึกสำหรับ ${escapeHtml(selectedEmp || 'พนักงาน')}</td></tr>`;
                 return;
             }
 
-            items.forEach((it) => {
-                const isDone = it.completed === true;
-                const statusVal = isDone ? 'เสร็จแล้ว' : (it.status || 'ต้องทำ');
-                const isCarried = it.originDate && it.originDate < dateStr && !isDone;
-
-                tbody.innerHTML += `
-                    <tr class="hover:bg-slate-50" data-origin="${it.originDate || dateStr}">
-                        <td class="px-3 py-2 text-center">
-                            <label class="inline-flex items-center justify-center gap-1.5 cursor-pointer select-none">
-                                <input type="checkbox" ${isDone ? 'checked' : ''} onchange="onFollowupCheckToggle(this)" class="followup-check w-4 h-4 accent-emerald-600 rounded cursor-pointer">
-                                <span class="followup-check-label text-[11px] font-semibold ${isDone ? 'text-emerald-700' : 'text-slate-500'}">${isDone ? 'เสร็จแล้ว' : 'ยังไม่เสร็จ'}</span>
-                            </label>
-                        </td>
-                        <td class="px-3 py-2">
-                            <input type="text" value="${(it.task || '').replace(/"/g, '&quot;')}" class="followup-task w-full bg-white border border-slate-300 rounded-md px-2.5 py-1 text-xs font-medium text-slate-800" placeholder="ระบุรายการงานที่ต้องติดตาม">
-                        </td>
-                        <td class="px-3 py-2 text-center">
-                            <select onchange="onFollowupStatusChange(this)" class="followup-status bg-white border border-slate-300 rounded-md py-1 px-2 text-xs cursor-pointer ${statusVal === 'เสร็จแล้ว' ? 'text-emerald-700 font-semibold' : 'text-rose-600 font-semibold'}">
-                                <option value="ต้องทำ" ${statusVal === 'ต้องทำ' ? 'selected' : ''}>ต้องทำ</option>
-                                <option value="ค้างจากวันก่อนหน้า" ${statusVal === 'ค้างจากวันก่อนหน้า' ? 'selected' : ''}>ค้างจากวันก่อนหน้า</option>
-                                <option value="มีปัญหา/ล่าช้า" ${statusVal === 'มีปัญหา/ล่าช้า' ? 'selected' : ''}>มีปัญหา/ล่าช้า</option>
-                                <option value="เสร็จแล้ว" ${statusVal === 'เสร็จแล้ว' ? 'selected' : ''}>เสร็จแล้ว</option>
-                            </select>
-                        </td>
-                        <td class="px-3 py-2 text-center text-[11px]">
-                            ${isCarried ? `<span class="bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded font-semibold">ค้างจาก ${it.originDate}</span>` : `<span class="text-slate-500">${it.originDate || dateStr}</span>`}
-                        </td>
-                        <td class="px-3 py-2">
-                            <input type="text" value="${(it.note || '').replace(/"/g, '&quot;')}" class="followup-note w-full bg-white border border-slate-300 rounded-md px-2.5 py-1 text-xs" placeholder="หมายเหตุ">
-                        </td>
-                        <td class="px-2 py-2 text-center">
-                            <button type="button" onclick="this.closest('tr').remove()" class="text-rose-500 hover:text-rose-700 bg-rose-50 px-2 py-1 rounded text-[11px] cursor-pointer">🗑️</button>
-                        </td>
-                    </tr>
-                `;
-            });
+            tbody.innerHTML = entries.map((r) => `
+                <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-2.5 font-medium">${escapeHtml(r.dateStr)}</td>
+                    <td class="px-4 py-2.5">${escapeHtml(r.empName)}</td>
+                    <td class="px-4 py-2.5 text-center">${r.count} หัวข้อ</td>
+                    <td class="px-4 py-2.5 text-center font-semibold text-indigo-700">${r.avg}%</td>
+                    <td class="px-4 py-2.5 text-center">
+                        <button type="button" onclick="openHistoryRow('${escapeHtml(r.empName)}', '${escapeHtml(r.dateStr)}')"
+                            class="text-indigo-600 hover:underline font-semibold cursor-pointer">เปิดดู/แก้ไข</button>
+                    </td>
+                </tr>
+            `).join('');
         }
 
-        function addFollowupRow() {
-            const tbody = document.getElementById('followupTableBody');
-            if (!tbody) return;
-            if (tbody.querySelector('td[colspan]')) tbody.innerHTML = '';
-            const dateStr = document.getElementById('dailyDate').value || getLocalDateStr(0);
-
-            const tr = document.createElement('tr');
-            tr.className = 'hover:bg-slate-50';
-            tr.dataset.origin = dateStr;
-            tr.innerHTML = `
-                <td class="px-3 py-2 text-center">
-                    <label class="inline-flex items-center justify-center gap-1.5 cursor-pointer select-none">
-                        <input type="checkbox" onchange="onFollowupCheckToggle(this)" class="followup-check w-4 h-4 accent-emerald-600 rounded cursor-pointer">
-                        <span class="followup-check-label text-[11px] font-semibold text-slate-500">ยังไม่เสร็จ</span>
-                    </label>
-                </td>
-                <td class="px-3 py-2">
-                    <input type="text" class="followup-task w-full bg-white border border-slate-300 rounded-md px-2.5 py-1 text-xs font-medium text-slate-800" placeholder="ระบุรายการงานที่ต้องติดตาม">
-                </td>
-                <td class="px-3 py-2 text-center">
-                    <select onchange="onFollowupStatusChange(this)" class="followup-status bg-white border border-slate-300 rounded-md py-1 px-2 text-xs cursor-pointer text-rose-600 font-semibold">
-                        <option value="ต้องทำ" selected>ต้องทำ</option>
-                        <option value="ค้างจากวันก่อนหน้า">ค้างจากวันก่อนหน้า</option>
-                        <option value="มีปัญหา/ล่าช้า">มีปัญหา/ล่าช้า</option>
-                        <option value="เสร็จแล้ว">เสร็จแล้ว</option>
-                    </select>
-                </td>
-                <td class="px-3 py-2 text-center text-[11px] text-slate-500">${dateStr}</td>
-                <td class="px-3 py-2">
-                    <input type="text" class="followup-note w-full bg-white border border-slate-300 rounded-md px-2.5 py-1 text-xs" placeholder="หมายเหตุ">
-                </td>
-                <td class="px-2 py-2 text-center">
-                    <button type="button" onclick="this.closest('tr').remove()" class="text-rose-500 hover:text-rose-700 bg-rose-50 px-2 py-1 rounded text-[11px] cursor-pointer">🗑️</button>
-                </td>
-            `;
-            tbody.appendChild(tr);
-            tr.querySelector('.followup-task').focus();
+        function openHistoryRow(empName, dateStr) {
+            const userSelect = document.getElementById('dailyUser');
+            const dateInput = document.getElementById('dailyDate');
+            if (userSelect) userSelect.value = empName;
+            if (dateInput) dateInput.value = dateStr;
+            loadDailyForm();
         }
 
-        function onFollowupCheckToggle(cb) {
-            const row = cb.closest('tr');
-            const label = row.querySelector('.followup-check-label');
-            const statusSel = row.querySelector('.followup-status');
-            if (cb.checked) {
-                label.innerText = 'เสร็จแล้ว';
-                label.classList.remove('text-slate-500');
-                label.classList.add('text-emerald-700');
-                statusSel.value = 'เสร็จแล้ว';
-                statusSel.classList.remove('text-rose-600');
-                statusSel.classList.add('text-emerald-700');
-            } else {
-                label.innerText = 'ยังไม่เสร็จ';
-                label.classList.remove('text-emerald-700');
-                label.classList.add('text-slate-500');
-                if (statusSel.value === 'เสร็จแล้ว') statusSel.value = 'ต้องทำ';
-                statusSel.classList.remove('text-emerald-700');
-                statusSel.classList.add('text-rose-600');
-            }
-        }
-
-        function onFollowupStatusChange(sel) {
-            const row = sel.closest('tr');
-            const cb = row.querySelector('.followup-check');
-            const label = row.querySelector('.followup-check-label');
-            if (sel.value === 'เสร็จแล้ว') {
-                cb.checked = true;
-                label.innerText = 'เสร็จแล้ว';
-                label.classList.remove('text-slate-500');
-                label.classList.add('text-emerald-700');
-                sel.classList.remove('text-rose-600');
-                sel.classList.add('text-emerald-700');
-            } else {
-                cb.checked = false;
-                label.innerText = 'ยังไม่เสร็จ';
-                label.classList.remove('text-emerald-700');
-                label.classList.add('text-slate-500');
-                sel.classList.remove('text-emerald-700');
-                sel.classList.add('text-rose-600');
-            }
-        }
-
-        function collectFollowupsFromForm(dateStr) {
-            const list = [];
-            document.querySelectorAll('#followupTableBody tr').forEach(row => {
-                const taskInp = row.querySelector('.followup-task');
-                if (!taskInp) return;
-                const taskText = taskInp.value.trim();
-                if (!taskText) return;
-                const completed = row.querySelector('.followup-check').checked;
-                const status = row.querySelector('.followup-status').value;
-                const note = row.querySelector('.followup-note').value.trim();
-                const originDate = row.dataset.origin || dateStr;
-                list.push({ task: taskText, completed, status, originDate, note });
-            });
-            return list;
-        }
-
-        function renderFocusTable() {
-            const tbody = document.getElementById('focusTableBody');
-            if (!tbody) return;
-            const filterStatus = document.getElementById('focusFilterStatus') ? document.getElementById('focusFilterStatus').value : 'all';
-            const filterOwner = document.getElementById('focusFilterOwner') ? document.getElementById('focusFilterOwner').value : 'all';
-            const searchText = document.getElementById('focusSearchText') ? document.getElementById('focusSearchText').value.trim().toLowerCase() : '';
-            const reviewer = document.getElementById('ackReviewerSelect') ? document.getElementById('ackReviewerSelect').value : 'หมิว';
-
-            tbody.innerHTML = '';
-
-            focusTasks.forEach((item, idx) => {
-                const matchStatus = filterStatus === 'all' || item.status1 === filterStatus || item.status2 === filterStatus;
-                const matchOwner = filterOwner === 'all' || item.assignee === filterOwner;
-                const matchSearch = !searchText ||
-                    (item.detail || '').toLowerCase().includes(searchText) ||
-                    (item.customer || '').toLowerCase().includes(searchText);
-
-                if (!matchStatus || !matchOwner || !matchSearch) return;
-
-                const s1Class = item.status1 === 'เสร็จแล้ว' ? 'bg-emerald-100 text-emerald-800 border-emerald-300 font-bold' : 'bg-rose-100 text-rose-800 border-rose-300 font-bold';
-                const s2Class = item.status2 === 'เสร็จแล้ว' ? 'bg-emerald-100 text-emerald-800 border-emerald-300 font-bold' : 'bg-rose-100 text-rose-800 border-rose-300 font-bold';
-                const isAcked = Boolean(item.ackAt);
-                const lineCount = Math.max(2, (item.detail || '').split('\n').length);
-
-                const entryInfo = item.entryAt
-                    ? `<div class="text-[11px] font-semibold text-amber-900">${item.entryBy || 'พี่นกเล็ก'}</div><div class="text-[10px] text-slate-600">${item.entryAt}</div>`
-                    : `<span class="text-[10px] text-slate-400">ยังไม่บันทึกเวลา</span>`;
-
-                const ackInfo = isAcked
-                    ? `<div class="text-[10px] text-emerald-700 font-semibold mt-1">${item.ackBy || reviewer}</div><div class="text-[10px] text-slate-500">${item.ackAt}</div>`
-                    : `<div class="text-[10px] text-slate-400 mt-1">รอรับทราบ</div>`;
-
-                tbody.innerHTML += `
-                    <tr class="hover:bg-slate-50 align-top">
-                        <td class="px-2 py-2 text-center">
-                            <input type="text" value="${(item.date || '').replace(/"/g, '&quot;')}" onchange="updateFocusField(${idx}, 'date', this.value)" placeholder="วันที่" class="w-24 text-center bg-white border border-slate-300 rounded px-1.5 py-1 text-xs">
-                        </td>
-                        <td class="px-2 py-2 text-center">
-                            <select onchange="updateFocusField(${idx}, 'status1', this.value); renderFocusTable();" class="rounded-md px-2 py-1 text-xs border cursor-pointer ${s1Class}">
-                                <option value="ต้องทำ" ${item.status1 === 'ต้องทำ' ? 'selected' : ''}>ต้องทำ</option>
-                                <option value="เสร็จแล้ว" ${item.status1 === 'เสร็จแล้ว' ? 'selected' : ''}>เสร็จแล้ว</option>
-                            </select>
-                        </td>
-                        <td class="px-2 py-2 text-center">
-                            <select onchange="updateFocusField(${idx}, 'assignee', this.value)" class="bg-blue-600 text-white font-semibold rounded-md px-2 py-1 text-xs cursor-pointer">
-                                <option value="แผนกวางแผน" ${item.assignee === 'แผนกวางแผน' ? 'selected' : ''}>แผนกวางแผน</option>
-                                <option value="พี่นกเล็ก" ${item.assignee === 'พี่นกเล็ก' ? 'selected' : ''}>พี่นกเล็ก</option>
-                                <option value="หมิว" ${item.assignee === 'หมิว' ? 'selected' : ''}>หมิว</option>
-                                <option value="เฟิน" ${item.assignee === 'เฟิน' ? 'selected' : ''}>เฟิน</option>
-                                <option value="หมิง" ${item.assignee === 'หมิง' ? 'selected' : ''}>หมิง</option>
-                                <option value="วาวา" ${item.assignee === 'วาวา' ? 'selected' : ''}>วาวา</option>
-                            </select>
-                        </td>
-                        <td class="px-2 py-2 text-center">
-                            <select onchange="updateFocusField(${idx}, 'status2', this.value); renderFocusTable();" class="rounded-md px-2 py-1 text-xs border cursor-pointer ${s2Class}">
-                                <option value="ต้องทำ" ${item.status2 === 'ต้องทำ' ? 'selected' : ''}>ต้องทำ</option>
-                                <option value="เสร็จแล้ว" ${item.status2 === 'เสร็จแล้ว' ? 'selected' : ''}>เสร็จแล้ว</option>
-                            </select>
-                        </td>
-                        <td class="px-3 py-2">
-                            <div class="space-y-1">
-                                <textarea id="focusDetail_${idx}" rows="${lineCount}" onchange="updateFocusField(${idx}, 'detail', this.value)" placeholder="พิมพ์รายการทีละบรรทัด (กด Enter เพื่อขึ้นบรรทัดใหม่)" class="w-full bg-white border border-slate-300 rounded px-2.5 py-1.5 text-xs font-medium text-slate-800 leading-relaxed">${(item.detail || '').replace(/</g, '&lt;')}</textarea>
-                                <button type="button" onclick="appendFocusDetailLine(${idx})" class="text-[10px] bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-2 py-0.5 rounded font-semibold cursor-pointer">➕ บรรทัดใหม่</button>
-                            </div>
-                        </td>
-                        <td class="px-2 py-2">
-                            <input type="text" value="${(item.customer || '').replace(/"/g, '&quot;')}" onchange="updateFocusField(${idx}, 'customer', this.value)" placeholder="ลูกค้า" class="w-full bg-white border border-slate-300 rounded px-2 py-1 text-xs">
-                        </td>
-                        <td class="px-2 py-2 text-center bg-indigo-50/30">
-                            <label class="inline-flex items-center justify-center gap-1 cursor-pointer select-none">
-                                <input type="checkbox" ${isAcked ? 'checked' : ''} onchange="toggleFocusAck(${idx}, this.checked)" class="w-4 h-4 accent-emerald-600 rounded cursor-pointer">
-                                <span class="text-[11px] font-semibold ${isAcked ? 'text-emerald-700' : 'text-slate-600'}">รับทราบ</span>
-                            </label>
-                            ${ackInfo}
-                        </td>
-                        <td class="px-2.5 py-2 bg-amber-50/40">${entryInfo}</td>
-                        <td class="px-2 py-2 text-center">
-                            <button type="button" onclick="deleteFocusTaskRow(${idx})" class="text-rose-500 hover:text-rose-700 bg-rose-50 px-2 py-1 rounded text-[11px] cursor-pointer">🗑️</button>
-                        </td>
-                    </tr>
-                `;
-            });
-
-            if (tbody.innerHTML === '') {
-                tbody.innerHTML = `<tr><td colspan="9" class="text-center py-6 text-slate-400">ไม่พบรายการงานโฟกัสตามเงื่อนไขที่เลือก</td></tr>`;
-            }
-        }
-
-        function appendFocusDetailLine(idx) {
-            if (!focusTasks[idx]) return;
-            const currentVal = focusTasks[idx].detail || '';
-            focusTasks[idx].detail = currentVal ? `${currentVal}\n` : '';
-            focusTasks[idx].entryBy = isNoklek ? 'พี่นกเล็ก' : (isAdmin ? 'แอดมิน' : 'พี่นกเล็ก');
-            focusTasks[idx].entryAt = getNowDateTimeTH();
-            renderFocusTable();
-            const ta = document.getElementById(`focusDetail_${idx}`);
-            if (ta) {
-                ta.focus();
-                ta.setSelectionRange(ta.value.length, ta.value.length);
-            }
-        }
-
-        function addFocusTaskRow() {
-            const nowStr = getNowDateTimeTH();
-            const author = isNoklek ? 'พี่นกเล็ก' : (isAdmin ? 'แอดมิน' : 'พี่นกเล็ก');
-            focusTasks.unshift({
-                date: getLocalDateStr(0),
-                status1: "ต้องทำ",
-                assignee: "พี่นกเล็ก",
-                status2: "ต้องทำ",
-                detail: "",
-                customer: "",
-                ackBy: "",
-                ackAt: "",
-                entryBy: author,
-                entryAt: nowStr
-            });
-            renderFocusTable();
-        }
-
-        function updateFocusField(idx, field, val) {
-            if (!focusTasks[idx]) return;
-            focusTasks[idx][field] = val;
-            if (field === 'status2' && val === 'เสร็จแล้ว') {
-                focusTasks[idx].status1 = 'เสร็จแล้ว';
-            }
-            const author = isNoklek ? 'พี่นกเล็ก' : (isAdmin ? 'แอดมิน' : 'พี่นกเล็ก');
-            focusTasks[idx].entryBy = author;
-            focusTasks[idx].entryAt = getNowDateTimeTH();
-            renderFocusTable();
-        }
-
-        function toggleFocusAck(idx, checked) {
-            if (!focusTasks[idx]) return;
-            const reviewer = document.getElementById('ackReviewerSelect') ? document.getElementById('ackReviewerSelect').value : 'พนักงาน';
-            if (checked) {
-                focusTasks[idx].ackBy = reviewer;
-                focusTasks[idx].ackAt = getNowDateTimeTH();
-            } else {
-                focusTasks[idx].ackBy = '';
-                focusTasks[idx].ackAt = '';
-            }
-            renderFocusTable();
-            syncDataToSheet('saveFocusTasks', { focusTasks: focusTasks });
-        }
-
-        function deleteFocusTaskRow(idx) {
-            if (confirm('ต้องการลบรายการงานโฟกัสนี้ใช่หรือไม่?')) {
-                focusTasks.splice(idx, 1);
-                renderFocusTable();
-            }
-}
-        async function syncDataToSheet(action, payload) {
-  try {
-    const res = await fetch(API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action, ...payload })
-    });
-    const data = await res.json();
-    if (data && data.status === 'ok') {
-      if (typeof showToast === 'function') showToast('บันทึกข้อมูลสำเร็จ');
-    }
-    return data;
-  } catch (err) {
-    console.error('syncDataToSheet error:', err);
-    if (typeof showToast === 'function') showToast('บันทึกข้อมูลไม่สำเร็จ');
-  }
-}
-
-async function fetchSheetData(showToastFlag = false) {
-  const statusEl = document.getElementById('syncStatus');
-  if (statusEl) statusEl.textContent = '(กำลังดึงข้อมูล...)';
-
-  try {
-    const res = await fetch(API_URL);
-    const data = await res.json();
-
-    if (data && Array.isArray(data.focusTasks)) {
-      focusTasks = data.focusTasks;
-    } else if (data && data.config && Array.isArray(data.config.focusTasks)) {
-      focusTasks = data.config.focusTasks;
-    }
-
-    if (typeof renderFocusTable === 'function') renderFocusTable();
-    if (typeof renderAll === 'function') renderAll();
-
-    if (statusEl) statusEl.textContent = '(เชื่อมต่อแล้ว)';
-    if (showToastFlag && typeof showToast === 'function') {
-      showToast('ดึงข้อมูลล่าสุดแล้ว');
-    }
-  } catch (err) {
-    console.error('fetchSheetData error:', err);
-    if (statusEl) statusEl.textContent = '(ดึงข้อมูลไม่สำเร็จ)';
-  }
-}
-        function switchTab(tabName) {
-  const tabs = ['daily', 'focus', 'dashboard', 'monthly', 'matrix'];
-  tabs.forEach((t) => {
-    const panel = document.getElementById(`tab-${t}`) || document.getElementById(`${t}Tab`) || document.getElementById(`section-${t}`);
-    if (panel) {
-      panel.classList.toggle('hidden', t !== tabName);
-    }
-    const btn = document.getElementById(`tabBtn-${t}`) || document.querySelector(`[data-tab="${t}"]`);
-    if (btn) {
-      btn.classList.toggle('active', t === tabName);
-    }
-  });
-
-  if (tabName === 'focus' && typeof renderFocusTable === 'function') {
-    renderFocusTable();
-  } else if (tabName === 'dashboard' && typeof renderDashboard === 'function') {
-    renderDashboard();
-  } else if (tabName === 'monthly' && typeof renderMonthlySummary === 'function') {
-    renderMonthlySummary();
-  } else if (tabName === 'matrix' && typeof renderMatrix === 'function') {
-    renderMatrix();
-  } else if (tabName === 'daily' && typeof renderDailyLogs === 'function') {
-    renderDailyLogs();
-  }
-}
-        function toggleAuthModal() {
-  const modal = document.getElementById('adminLoginModal') || document.getElementById('authModal') || document.getElementById('loginModal');
-  if (modal) {
-    modal.classList.toggle('hidden');
-    return;
-  }
-  const pass = prompt('กรอกรหัสผ่านแอดมิน:');
-  if (pass !== null && typeof verifyAdminLogin === 'function') {
-    const input = document.getElementById('adminPasswordInput');
-    if (input) input.value = pass;
-    verifyAdminLogin();
-  }
-}
-
-function renderMatrixTable() {
-  if (typeof renderAll === 'function') renderAll();
-}
-        function verifyAdminLogin() {
-  const input = document.getElementById('adminPasswordInput');
-  const pass = input ? input.value.trim() : '';
-  const validPass =
-    (typeof ADMIN_PASSWORD !== 'undefined' && ADMIN_PASSWORD) ||
-    (typeof data !== 'undefined' && data && data.config && data.config.adminPassword) ||
-    'admin123';
-
-  if (pass && pass === validPass) {
-    if (typeof isAdmin !== 'undefined') {
-      isAdmin = true;
-    } else {
-      window.isAdmin = true;
-    }
-    if (typeof closeAuthModal === 'function') closeAuthModal();
-    if (typeof renderAll === 'function') renderAll();
-    if (typeof showToast === 'function') showToast('เข้าสู่ระบบแอดมินสำเร็จ');
-  } else {
-    alert('รหัสผ่านแอดมินไม่ถูกต้อง');
-  }
-}
-
-function togglePasswordVisibility(inputId) {
-  const targetId = inputId || 'adminPasswordInput';
-  const el = document.getElementById(targetId);
-  if (el) {
-    el.type = el.type === 'password' ? 'text' : 'password';
-  }
-}
-
-function closeAuthModal() {
-  const modal = document.getElementById('adminLoginModal') || document.getElementById('authModal') || document.getElementById('loginModal');
-  if (modal) {
-    modal.classList.add('hidden');
-  }
-}
-        function verifyAdminLogin() {
-  const input = document.getElementById('adminPasswordInput');
-  const pass = input ? input.value.trim() : '';
-  const validPass =
-    (typeof ADMIN_PASSWORD !== 'undefined' && ADMIN_PASSWORD) ||
-    (typeof data !== 'undefined' && data && data.config && data.config.adminPassword) ||
-    'admin1234';
-
-  if (pass && pass === validPass) {
-    try { isAdmin = true; } catch (e) {}
-    window.isAdmin = true;
-    try { isAdminLoggedIn = true; } catch (e) {}
-    window.isAdminLoggedIn = true;
-
-    document.querySelectorAll('.admin-only, [data-admin-only="true"]').forEach((el) => {
-      el.classList.remove('hidden');
-    });
-
-    const modeBadge = document.getElementById('modeBadge') || document.getElementById('userModeLabel') || document.getElementById('roleBadge');
-    if (modeBadge) {
-      modeBadge.textContent = 'โหมดแอดมิน';
-    }
-
-    if (typeof closeAuthModal === 'function') closeAuthModal();
-    if (typeof updateAdminUI === 'function') updateAdminUI();
-    if (typeof renderAll === 'function') renderAll();
-    if (typeof showToast === 'function') showToast('เข้าสู่ระบบแอดมินสำเร็จ');
-  } else {
-    alert('รหัสผ่านแอดมินไม่ถูกต้อง');
-  }
-}
-
-function togglePasswordVisibility(inputId) {
-  const targetId = inputId || 'adminPasswordInput';
-  const el = document.getElementById(targetId);
-  if (el) {
-    el.type = el.type === 'password' ? 'text' : 'password';
-  }
-}
-
-function closeAuthModal() {
-  const modal = document.getElementById('adminLoginModal') || document.getElementById('authModal') || document.getElementById('loginModal');
-  if (modal) {
-    modal.classList.add('hidden');
-  }
-}
-        function loadDailyForm() {
-  if (typeof renderDailyLogs === 'function') {
-    renderDailyLogs();
-  }
-  if (typeof renderFocusTable === 'function') {
-    renderFocusTable();
-  }
-  if (typeof renderMatrixTable === 'function') {
-    renderMatrixTable();
-  }
-}
-
-if (typeof renderAll !== 'function') {
-  function renderAll() {
-    loadDailyForm();
-    if (typeof renderDashboard === 'function') renderDashboard();
-    if (typeof renderMonthlySummary === 'function') renderMonthlySummary();
-  }
-}
         function renderMatrixTable() {
-  // ป้องกันการเรียกวนซ้ำกับ renderAll
-}
+            const tbody = document.getElementById('matrixTableBody');
+            if (!tbody) return;
 
-function loadDailyForm() {
-  if (typeof renderDailyLogs === 'function') {
-    renderDailyLogs();
-  }
-}
+            const filterEmpEl = document.getElementById('matrixFilterEmp');
+            const filterEmp = filterEmpEl ? filterEmpEl.value : 'all';
 
-if (typeof renderAll !== 'function') {
-  function renderAll() {
-    if (typeof renderFocusTable === 'function') renderFocusTable();
-    if (typeof renderDailyLogs === 'function') renderDailyLogs();
-    if (typeof renderDashboard === 'function') renderDashboard();
-    if (typeof renderMonthlySummary === 'function') renderMonthlySummary();
-  }
-}
-        function validateAndLoadDailyDate() {
-  if (typeof loadDailyForm === 'function') {
-    loadDailyForm();
-  }
-}
+            const rows = kpiMatrix
+                .map((item, idx) => ({ item, idx }))
+                .filter(({ item }) => filterEmp === 'all' || item.employee === filterEmp);
 
-function loadDailyForm() {
-  if (typeof renderDailyLogs === 'function') {
-    renderDailyLogs();
-    return;
-  }
-  const tbody = document.getElementById('dailyFormBody');
-  if (!tbody) return;
+            if (!rows.length) {
+                tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-400">ไม่พบข้อมูล KPI Matrix</td></tr>`;
+                return;
+            }
 
-  const empSelect = document.getElementById('employeeSelect') || document.querySelector('select');
-  const empName = empSelect ? empSelect.value : '';
-  const sourceList =
-    (typeof dailyTasks !== 'undefined' && Array.isArray(dailyTasks) && dailyTasks) ||
-    (typeof kpiMatrix !== 'undefined' && Array.isArray(kpiMatrix) && kpiMatrix) ||
-    (typeof data !== 'undefined' && data && Array.isArray(data.matrix) && data.matrix) ||
-    [];
+            tbody.innerHTML = rows.map(({ item, idx }) => {
+                const weightCell = isAdmin
+                    ? `<input type="number" min="0" max="100" value="${escapeHtml(item.weight)}" onchange="updateMatrixPercent(${idx}, 'weight', this.value)" class="w-20 text-center border border-slate-300 rounded px-2 py-1 text-xs font-semibold">`
+                    : `<span class="font-semibold">${escapeHtml(item.weight)}%</span>`;
+                const targetCell = isAdmin
+                    ? `<input type="number" min="0" max="100" value="${escapeHtml(item.target)}" onchange="updateMatrixPercent(${idx}, 'target', this.value)" class="w-20 text-center border border-slate-300 rounded px-2 py-1 text-xs font-semibold">`
+                    : `<span class="font-semibold">${escapeHtml(item.target)}%</span>`;
+                const actionCell = isAdmin
+                    ? `<td class="px-4 py-2.5 text-center"><button type="button" onclick="deleteKpiMatrixItem(${idx})" class="text-rose-600 hover:text-rose-800 font-semibold cursor-pointer">ลบ</button></td>`
+                    : `<td class="px-4 py-2.5 text-center hidden"></td>`;
 
-  const filtered = empName
-    ? sourceList.filter((item) => !item.employee && !item.empName ? true : (item.employee || item.empName) === empName)
-    : sourceList;
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="px-4 py-2.5 font-semibold text-slate-800">${escapeHtml(item.employee)}</td>
+                        <td class="px-4 py-2.5 text-center">${escapeHtml(item.seq)}</td>
+                        <td class="px-4 py-2.5">${escapeHtml(item.topic)}</td>
+                        <td class="px-4 py-2.5 text-center">${weightCell}</td>
+                        <td class="px-4 py-2.5 text-center">${targetCell}</td>
+                        ${actionCell}
+                    </tr>
+                `;
+            }).join('');
+        }
 
-  if (!filtered.length) return;
+        function updateMatrixPercent(index, field, val) {
+            if (!isAdmin) return alert('เฉพาะแอดมินเท่านั้นที่แก้ไข % KPI ได้');
+            if (!kpiMatrix[index]) return;
+            kpiMatrix[index][field] = Math.max(0, Math.min(100, Number(val) || 0));
+            syncToSheet({ action: 'saveMatrix', matrix: kpiMatrix });
+            loadEvaluationForm();
+            updateDashboard();
+        }
 
-  tbody.innerHTML = filtered.map((row) => {
-    const timeSlot = row.timeSlot || row.time || row.period || '-';
-    const detail = row.task || row.title || row.detail || row.topic || row.kpi || '-';
-    const freq = row.frequency || row.freq || '-';
-    const remark = row.remark || row.note || '';
-    return `
-      <tr>
-        <td class="px-3 py-2 text-center text-xs">${timeSlot}</td>
-        <td class="px-4 py-2 text-xs">${detail}</td>
-        <td class="px-3 py-2 text-center text-xs">${freq}</td>
-        <td class="px-4 py-2 text-center"><input type="checkbox" class="rounded border-slate-300"></td>
-        <td class="px-4 py-2 text-center text-xs">รอดำเนินการ</td>
-        <td class="px-4 py-2 text-xs"><input type="text" value="${remark}" class="w-full border border-slate-200 rounded px-2 py-1 text-xs"></td>
-      </tr>
-    `;
-  }).join('');
-}
-        function loadDailyForm() {
-  if (typeof renderDailyLogs === 'function') {
-    renderDailyLogs();
-    return;
-  }
-  const tbody = document.getElementById('dailyFormBody');
-  if (!tbody) return;
+        function openAddKpiModal() {
+            if (!isAdmin) return alert('เฉพาะแอดมินเท่านั้นที่เพิ่ม KPI ได้');
+            const modal = document.getElementById('kpiModal');
+            if (modal) modal.classList.remove('hidden');
+        }
 
-  const empSelect = document.getElementById('employeeSelect') || document.querySelector('select');
-  const dateInput = document.getElementById('dailyDateInput') || document.querySelector('input[type="date"]');
-  const empName = empSelect ? empSelect.value : '';
-  const selectedDate = dateInput ? dateInput.value : '';
+        function closeKpiModal() {
+            const modal = document.getElementById('kpiModal');
+            if (modal) modal.classList.add('hidden');
+        }
 
-  const sourceList =
-    (typeof dailyTasks !== 'undefined' && Array.isArray(dailyTasks) && dailyTasks) ||
-    (typeof kpiMatrix !== 'undefined' && Array.isArray(kpiMatrix) && kpiMatrix) ||
-    (typeof data !== 'undefined' && data && Array.isArray(data.matrix) && data.matrix) ||
-    [];
+        function saveKpiMatrixItem() {
+            if (!isAdmin) return alert('เฉพาะแอดมินเท่านั้นที่เพิ่ม KPI ได้');
+            const emp = document.getElementById('modalEmp')?.value || 'หมิว';
+            const seq = Number(document.getElementById('modalSeq')?.value) || 1;
+            const weight = Number(document.getElementById('modalWeight')?.value) || 0;
+            const topic = (document.getElementById('modalTopic')?.value || '').trim();
+            const target = Number(document.getElementById('modalTarget')?.value) || 0;
 
-  const savedLogs =
-    (typeof dailyLogs !== 'undefined' && Array.isArray(dailyLogs) && dailyLogs) ||
-    (typeof data !== 'undefined' && data && Array.isArray(data.dailyLogs) && data.dailyLogs) ||
-    (typeof data !== 'undefined' && data && Array.isArray(data.logs) && data.logs) ||
-    [];
+            if (!topic) return alert('กรุณาระบุหัวข้อ KPI');
 
-  const filtered = empName
-    ? sourceList.filter((item) => {
-        const owner = item.employee || item.empName || item.name || '';
-        return !owner || owner === empName;
-      })
-    : sourceList;
+            kpiMatrix.push({ employee: emp, seq, topic, weight, target });
+            closeKpiModal();
+            renderMatrixTable();
+            loadEvaluationForm();
+            updateDashboard();
+            syncToSheet({ action: 'saveMatrix', matrix: kpiMatrix });
+        }
 
-  if (!filtered.length) return;
+        function deleteKpiMatrixItem(index) {
+            if (!isAdmin) return alert('เฉพาะแอดมินเท่านั้นที่ลบ KPI ได้');
+            if (!kpiMatrix[index]) return;
+            if (!confirm(`ยืนยันลบหัวข้อ KPI "${kpiMatrix[index].topic}" ?`)) return;
+            kpiMatrix.splice(index, 1);
+            renderMatrixTable();
+            loadEvaluationForm();
+            updateDashboard();
+            syncToSheet({ action: 'saveMatrix', matrix: kpiMatrix });
+        }
 
-  tbody.innerHTML = filtered.map((row) => {
-    const detail =
-      row.subTask || row.subTopic || row.condition || row.criteria ||
-      row.task || row.title || row.detail || row.topic || row.kpi || '-';
-    const matchedLog = savedLogs.find((log) => {
-      const sameEmp = !empName || (log.employee || log.empName || log.name) === empName;
-      const sameDate = !selectedDate || String(log.date || '').includes(selectedDate);
-      const logTopic = log.subTask || log.task || log.title || log.detail || log.topic || '';
-      return sameEmp && sameDate && logTopic && String(detail).includes(String(logTopic));
-    }) || {};
+        function loadEvaluationForm() {
+            const tbody = document.getElementById('evaluationTableBody');
+            if (!tbody) return;
 
-    const timeSlot = matchedLog.timeSlot || matchedLog.time || row.timeSlot || row.time || row.period || row.schedule || '-';
-    const freq = matchedLog.frequency || matchedLog.freq || row.frequency || row.freq || row.cycle || '-';
-    const isDone = Boolean(matchedLog.completed || matchedLog.done || matchedLog.onTime);
-    const statusText = matchedLog.status || (isDone ? 'เสร็จตามเวลา' : 'รอดำเนินการ');
-    const remark = matchedLog.remark || matchedLog.note || matchedLog.issue || row.remark || row.note || '';
+            const emp = document.getElementById('evalEmployee')?.value || 'หมิว';
+            const period = document.getElementById('evalPeriod')?.value || '2026-10';
+            const evalKey = `${emp}_${period}`;
+            const savedEval = evaluations[evalKey] || {};
+            const items = savedEval.items || {};
 
-    return `
-      <tr>
-        <td class="px-3 py-2 text-center text-xs">${timeSlot}</td>
-        <td class="px-4 py-2 text-xs">${detail}</td>
-        <td class="px-3 py-2 text-center text-xs">${freq}</td>
-        <td class="px-4 py-2 text-center"><input type="checkbox" ${isDone ? 'checked' : ''} class="rounded border-slate-300"></td>
-        <td class="px-4 py-2 text-center text-xs">${statusText}</td>
-        <td class="px-4 py-2 text-xs"><input type="text" value="${remark}" class="w-full border border-slate-200 rounded px-2 py-1 text-xs"></td>
-      </tr>
-    `;
-  }).join('');
-}
-        function loadDailyForm() {
-  if (typeof renderDailyLogs === 'function') {
-    renderDailyLogs();
-    return;
-  }
-  const tbody = document.getElementById('dailyFormBody');
-  if (!tbody) return;
+            const empMatrix = kpiMatrix.filter((m) => m.employee === emp);
+            let totalScore = 0;
 
-  const empSelect = document.getElementById('employeeSelect') || document.querySelector('select');
-  const dateInput = document.getElementById('dailyDateInput') || document.querySelector('input[type="date"]');
-  const empName = empSelect ? empSelect.value.trim() : '';
-  const selectedDate = dateInput ? dateInput.value.trim() : '';
+            tbody.innerHTML = empMatrix.map((m, idx) => {
+                const weight = Number(m.weight) || 0;
+                const target = Number(m.target) || 0;
+                const savedItem = items[m.topic] || {};
+                const actual = savedItem.actual !== undefined ? Number(savedItem.actual) : target;
+                const note = savedItem.note || '';
+                const score = target > 0 ? Math.min(weight, (actual / target) * weight) : (actual / 100) * weight;
+                totalScore += score;
 
-  const rawLogs =
-    (typeof dailyLogs !== 'undefined' && Array.isArray(dailyLogs) && dailyLogs) ||
-    (typeof data !== 'undefined' && data && Array.isArray(data.dailyLogs) && data.dailyLogs) ||
-    [];
+                return `
+                    <tr>
+                        <td class="px-3 py-2.5 text-center">${idx + 1}</td>
+                        <td class="px-4 py-2.5 font-medium">${escapeHtml(m.topic)}</td>
+                        <td class="px-3 py-2.5 text-center">${weight}%</td>
+                        <td class="px-3 py-2.5 text-center">${target}%</td>
+                        <td class="px-4 py-2.5 text-center">
+                            <input type="number" min="0" max="150" step="0.1" value="${escapeHtml(actual)}"
+                                data-kpi-topic="${escapeHtml(m.topic)}" data-kpi-weight="${weight}" data-kpi-target="${target}"
+                                onchange="recalcEvaluationTotal()" class="eval-actual-input w-24 text-center border border-slate-300 rounded-lg px-2 py-1 text-xs font-semibold">
+                        </td>
+                        <td class="px-4 py-2.5 text-center font-bold text-indigo-700 eval-row-score">${score.toFixed(2)}</td>
+                        <td class="px-4 py-2.5">
+                            <input type="text" value="${escapeHtml(note)}" data-kpi-note="${escapeHtml(m.topic)}"
+                                class="eval-note-input w-full border border-slate-300 rounded-lg px-2.5 py-1 text-xs" placeholder="หมายเหตุ...">
+                        </td>
+                    </tr>
+                `;
+            }).join('');
 
-  // แกะสตริง JSON จากช่องที่ 3 ของแต่ละแถวใน dailyLogs
-  let parsedEntries = [];
-  rawLogs.forEach((entry) => {
-    if (!Array.isArray(entry)) return;
-    const entryKey = String(entry[0] || '');
-    const entryEmp = String(entry[1] || '').trim();
-    const entryDateRaw = String(entry[2] || '');
-    const matchEmp = !empName || entryEmp === empName || entryKey.startsWith(empName + '_');
-    const matchDate = !selectedDate || entryKey.includes(selectedDate) || entryDateRaw.includes(selectedDate);
+            const totalEl = document.getElementById('totalScoreDisplay');
+            if (totalEl) totalEl.innerText = totalScore.toFixed(2);
+        }
 
-    if (!matchEmp || !matchDate) return;
+        function recalcEvaluationTotal() {
+            let sum = 0;
+            document.querySelectorAll('.eval-actual-input').forEach((inp) => {
+                const weight = Number(inp.getAttribute('data-kpi-weight')) || 0;
+                const target = Number(inp.getAttribute('data-kpi-target')) || 0;
+                const actual = Number(inp.value) || 0;
+                const rowScore = target > 0 ? Math.min(weight, (actual / target) * weight) : (actual / 100) * weight;
+                const tr = inp.closest('tr');
+                const scoreCell = tr ? tr.querySelector('.eval-row-score') : null;
+                if (scoreCell) scoreCell.innerText = rowScore.toFixed(2);
+                sum += rowScore;
+            });
+            const totalEl = document.getElementById('totalScoreDisplay');
+            if (totalEl) totalEl.innerText = sum.toFixed(2);
+        }
 
-    let items = [];
-    try {
-      const parsed = typeof entry[3] === 'string' ? JSON.parse(entry[3]) : entry[3];
-      if (Array.isArray(parsed)) {
-        items = parsed;
-      } else if (parsed && typeof parsed === 'object') {
-        items = Object.entries(parsed).map(([k, v]) =>
-          typeof v === 'object' ? Object.assign({ topic: k }, v) : { topic: k, detail: String(v) }
-        );
-      }
-    } catch (e) {
-      if (entry[3]) items = [{ detail: String(entry[3]) }];
-    }
-    parsedEntries = parsedEntries.concat(items);
-  });
+        function saveEvaluation() {
+            const emp = document.getElementById('evalEmployee')?.value || 'หมิว';
+            const period = document.getElementById('evalPeriod')?.value || '2026-10';
+            const evaluator = document.getElementById('evaluatorName')?.value || 'หัวหน้าแผนก Planning';
+            const evalKey = `${emp}_${period}`;
 
-  if (parsedEntries.length > 0) {
-    tbody.innerHTML = parsedEntries.map((item) => {
-      const timeSlot = item.timeSlot || item.time || item.period || item.schedule || '-';
-      const detail = item.detail || item.subTask || item.task || item.title || item.topic || item.kpi || '-';
-      const freq = item.frequency || item.freq || item.cycle || '-';
-      const isDone = Boolean(item.completed || item.done || item.onTime || item.checked);
-      const statusText = item.status || (isDone ? 'เสร็จตามเวลา' : 'รอดำเนินการ');
-      const remark = item.remark || item.note || item.issue || item.comment || '';
+            const items = {};
+            let totalScore = 0;
+            document.querySelectorAll('.eval-actual-input').forEach((inp) => {
+                const topic = inp.getAttribute('data-kpi-topic');
+                const weight = Number(inp.getAttribute('data-kpi-weight')) || 0;
+                const target = Number(inp.getAttribute('data-kpi-target')) || 0;
+                const actual = Number(inp.value) || 0;
+                const noteEl = document.querySelector(`.eval-note-input[data-kpi-note="${CSS.escape(topic)}"]`);
+                const score = target > 0 ? Math.min(weight, (actual / target) * weight) : (actual / 100) * weight;
+                totalScore += score;
+                items[topic] = {
+                    actual,
+                    score: Number(score.toFixed(2)),
+                    note: noteEl ? noteEl.value.trim() : ''
+                };
+            });
 
-      return `
-        <tr>
-          <td class="px-3 py-2 text-center text-xs">${timeSlot}</td>
-          <td class="px-4 py-2 text-xs">${detail}</td>
-          <td class="px-3 py-2 text-center text-xs">${freq}</td>
-          <td class="px-4 py-2 text-center"><input type="checkbox" ${isDone ? 'checked' : ''} class="rounded border-slate-300"></td>
-          <td class="px-4 py-2 text-center text-xs">${statusText}</td>
-          <td class="px-4 py-2 text-xs"><input type="text" value="${remark}" class="w-full border border-slate-200 rounded px-2 py-1 text-xs"></td>
-        </tr>
-      `;
-    }).join('');
-  }
-}
-        function loadDailyForm() {
-  if (typeof renderDailyLogs === 'function') {
-    renderDailyLogs();
-    return;
-  }
-  const tbody = document.getElementById('dailyFormBody');
-  if (!tbody) return;
+            evaluations[evalKey] = {
+                employee: emp,
+                period,
+                evaluator,
+                totalScore: Number(totalScore.toFixed(2)),
+                items
+            };
 
-  const empSelect = document.getElementById('employeeSelect') || document.querySelector('select');
-  const dateInput = document.getElementById('dailyDateInput') || document.querySelector('input[type="date"]');
-  const empName = empSelect ? String(empSelect.value || '').trim() : '';
-  const selectedDate = dateInput ? String(dateInput.value || '').trim() : '';
+            updateDashboard();
+            syncToSheet({
+                action: 'saveEvaluation',
+                key: evalKey,
+                employee: emp,
+                period,
+                evaluator,
+                totalScore: Number(totalScore.toFixed(2)),
+                data: evaluations[evalKey]
+            });
+            alert(`💾 บันทึกผลสรุปรายเดือนของ ${emp} (${period}) คะแนนรวม ${totalScore.toFixed(2)} เรียบร้อยแล้ว`);
+        }
 
-  const rawLogs =
-    (typeof dailyLogs !== 'undefined' && Array.isArray(dailyLogs) && dailyLogs) ||
-    (typeof data !== 'undefined' && data && Array.isArray(data.dailyLogs) && data.dailyLogs) ||
-    [];
+        function updateDashboard() {
+            const period = document.getElementById('filterPeriod')?.value || '2026-10';
+            const cardsEl = document.getElementById('summaryCardsContainer');
+            const tbody = document.getElementById('summaryTableBody');
+            if (!tbody) return;
 
-  let parsedEntries = [];
-  rawLogs.forEach((entry) => {
-    if (!Array.isArray(entry)) return;
-    const entryKey = String(entry[0] || '');
-    const entryEmp = String(entry[1] || '').trim();
-    const entryDateRaw = String(entry[2] || '');
+            const employees = ['หมิว', 'เฟิน', 'หมิง', 'วาวา'];
+            const scores = employees.map((emp) => {
+                const ev = evaluations[`${emp}_${period}`];
+                const score = ev && ev.totalScore !== undefined ? Number(ev.totalScore) : 0;
+                const grade = score >= 90 ? 'ดีเยี่ยม' : score >= 80 ? 'ดีมาก' : score >= 70 ? 'ดี' : 'ควรปรับปรุง';
+                return { emp, period, score, grade };
+            });
 
-    const matchEmp = !empName || !entryEmp || entryEmp === empName || entryKey.startsWith(empName + '_');
-    const matchDate = !selectedDate || !entryDateRaw || entryKey.includes(selectedDate) || entryDateRaw.includes(selectedDate);
-    if (!matchEmp || !matchDate) return;
+            const avgScore = (scores.reduce((a, b) => a + b.score, 0) / employees.length).toFixed(2);
+            const topEmp = [...scores].sort((a, b) => b.score - a.score)[0];
 
-    try {
-      const rawCell = entry[3];
-      const parsed = typeof rawCell === 'string' ? JSON.parse(rawCell) : rawCell;
-      if (Array.isArray(parsed)) {
-        parsedEntries = parsedEntries.concat(parsed);
-      } else if (parsed && typeof parsed === 'object') {
-        Object.entries(parsed).forEach(([k, v]) => {
-          parsedEntries.push(
-            v && typeof v === 'object' ? Object.assign({ topic: k }, v) : { topic: k, detail: String(v ?? '') }
-          );
+            if (cardsEl) {
+                cardsEl.innerHTML = `
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+                        <p class="text-xs text-slate-500">คะแนนเฉลี่ยแผนก (${escapeHtml(period)})</p>
+                        <p class="text-2xl font-bold text-indigo-700 mt-1">${avgScore}</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+                        <p class="text-xs text-slate-500">คะแนนสูงสุดประจำรอบ</p>
+                        <p class="text-2xl font-bold text-emerald-600 mt-1">${escapeHtml(topEmp.emp)} (${topEmp.score.toFixed(2)})</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+                        <p class="text-xs text-slate-500">จำนวนพนักงานที่ประเมิน</p>
+                        <p class="text-2xl font-bold text-slate-800 mt-1">${employees.length} ท่าน</p>
+                    </div>
+                `;
+            }
+
+            tbody.innerHTML = scores.map((s) => `
+                <tr class="hover:bg-slate-50">
+                    <td class="px-6 py-3 font-semibold">${escapeHtml(s.emp)}</td>
+                    <td class="px-6 py-3">${escapeHtml(s.period)}</td>
+                    <td class="px-6 py-3 text-center font-bold text-indigo-700">${s.score.toFixed(2)}</td>
+                    <td class="px-6 py-3 text-center">${escapeHtml(s.grade)}</td>
+                    <td class="px-6 py-3 text-center">
+                        <button type="button" onclick="jumpToEval('${escapeHtml(s.emp)}', '${escapeHtml(s.period)}')"
+                            class="text-indigo-600 hover:underline font-semibold cursor-pointer">ดูรายละเอียด</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function jumpToEval(emp, period) {
+            const empEl = document.getElementById('evalEmployee');
+            const perEl = document.getElementById('evalPeriod');
+            if (empEl) empEl.value = emp;
+            if (perEl) perEl.value = period;
+            switchTab('evaluation');
+        }
+
+        function renderAll() {
+            updateAuthUI();
+            loadDailyForm();
+            renderMatrixTable();
+            loadEvaluationForm();
+            updateDashboard();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const dateInput = document.getElementById('dailyDate');
+            if (dateInput && !dateInput.value) {
+                dateInput.value = new Date().toISOString().slice(0, 10);
+            }
+            switchTab('daily');
+            fetchSheetData(false);
         });
-      }
-    } catch (e) {
-      if (entry[3]) parsedEntries.push({ detail: String(entry[3]) });
-    }
-  });
-
-  // ถ้ายังไม่พบ log ที่ตรงวัน/คน ให้ลองดึงรายการหลักจากตัวแปรที่มีในหน้าเว็บมาแสดงก่อน
-  if (!parsedEntries.length) {
-    const fallbackList =
-      (typeof dailyTasks !== 'undefined' && Array.isArray(dailyTasks) && dailyTasks) ||
-      (typeof kpiMatrix !== 'undefined' && Array.isArray(kpiMatrix) && kpiMatrix) ||
-      (typeof data !== 'undefined' && data && Array.isArray(data.matrix) && data.matrix) ||
-      [];
-    parsedEntries = empName
-      ? fallbackList.filter((item) => {
-          const owner = String((item && (item.employee || item.empName || item.name)) || '').trim();
-          return !owner || owner === empName;
-        })
-      : fallbackList;
-  }
-
-  tbody.innerHTML = parsedEntries.map((item) => {
-    const obj = item && typeof item === 'object' ? item : { detail: String(item || '') };
-    const timeSlot = obj.timeSlot || obj.time || obj.period || obj.schedule || '-';
-    const detail = obj.detail || obj.subTask || obj.task || obj.title || obj.topic || obj.kpi || '-';
-    const freq = obj.frequency || obj.freq || obj.cycle || '-';
-    const isDone = Boolean(obj.completed || obj.done || obj.onTime || obj.checked);
-    const statusText = obj.status || (isDone ? 'เสร็จตามเวลา' : 'รอดำเนินการ');
-    const remark = obj.remark || obj.note || obj.issue || obj.comment || '';
-
-    return `
-      <tr>
-        <td class="px-3 py-2 text-center text-xs">${timeSlot}</td>
-        <td class="px-4 py-2 text-xs">${detail}</td>
-        <td class="px-3 py-2 text-center text-xs">${freq}</td>
-        <td class="px-4 py-2 text-center"><input type="checkbox" ${isDone ? 'checked' : ''} class="rounded border-slate-300"></td>
-        <td class="px-4 py-2 text-center text-xs">${statusText}</td>
-        <td class="px-4 py-2 text-xs"><input type="text" value="${remark}" class="w-full border border-slate-200 rounded px-2 py-1 text-xs"></td>
-      </tr>
-    `;
-  }).join('');
-}
-        </script>
+    </script>
 </body>
 </html>
+      
