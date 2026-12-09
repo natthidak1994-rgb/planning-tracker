@@ -1187,6 +1187,31 @@ async function fetchSheetData(showToastFlag = false) {
     if (statusEl) statusEl.textContent = '(ดึงข้อมูลไม่สำเร็จ)';
   }
 }
+        function switchTab(tabName) {
+  const tabs = ['daily', 'focus', 'dashboard', 'monthly', 'matrix'];
+  tabs.forEach((t) => {
+    const panel = document.getElementById(`tab-${t}`) || document.getElementById(`${t}Tab`) || document.getElementById(`section-${t}`);
+    if (panel) {
+      panel.classList.toggle('hidden', t !== tabName);
+    }
+    const btn = document.getElementById(`tabBtn-${t}`) || document.querySelector(`[data-tab="${t}"]`);
+    if (btn) {
+      btn.classList.toggle('active', t === tabName);
+    }
+  });
+
+  if (tabName === 'focus' && typeof renderFocusTable === 'function') {
+    renderFocusTable();
+  } else if (tabName === 'dashboard' && typeof renderDashboard === 'function') {
+    renderDashboard();
+  } else if (tabName === 'monthly' && typeof renderMonthlySummary === 'function') {
+    renderMonthlySummary();
+  } else if (tabName === 'matrix' && typeof renderMatrix === 'function') {
+    renderMatrix();
+  } else if (tabName === 'daily' && typeof renderDailyLogs === 'function') {
+    renderDailyLogs();
+  }
+}
         </script>
 </body>
 </html>
