@@ -2071,6 +2071,210 @@
     injectDatePicker();
   }
 })();
+        (function attachSaveAndFocusPermissionFix() {
+  function isAdminActive() {
+    const logoutBtn = Array.from(document.querySelectorAll('button')).find(
+      (b) => b.textContent && b.textContent.includes('ออกจากระบบแอดมิน') && b.offsetParent !== null
+    );
+    return Boolean(logoutBtn) || window.isAdmin === true || window.isAdminMode === true;
+  }
+
+  function isNoklekActive() {
+    const focusSec = document.getElementById('tab-focus');
+    const txt = focusSec ? focusSec.textContent || '' : '';
+    const hasLoggedInBadge =
+      txt.includes('เข้าสู่ระบบในนามพี่นกเล็กแล้ว') ||
+      txt.includes('ออกจากระบบพี่นกเล็ก') ||
+      txt.includes('พี่นกเล็ก (ออนไลน์)') ||
+      window.isNoklekLoggedIn === true ||
+      window.isNoklek === true;
+    const urlHasNoklek = /staff[-_=]noklek/i.test(window.location.search + window.location.hash);
+    return hasLoggedInBadge || urlHasNoklek;
+  }
+
+  function canEditFocusTasks() {
+    return isAdminActive() || isNoklekActive();
+  }
+
+  function enforceFocusPermissionUI() {
+    const allowed = canEditFocusTasks();
+    const focusSec = document.getElementById('tab-focus');
+    if (!focusSec) return;
+
+    const actionButtons = Array.from(focusSec.querySelectorAll('button')).filter((btn) => {
+      const t = (btn.textContent || '').trim();
+      return t.includes('เพิ่มรายการโฟกัส') || t.includes('บันทึกรายการโฟกัส') || t === 'ลบแถว';
+    });
+
+    actionButtons.forEach((btn) => {
+      btn.disabled = !allowed;
+      btn.style.display = allowed ? '' : 'none';
+    });
+
+    focusSec.querySelectorAll('tbody tr.focus-new-row input, tbody tr.focus-new-row select').forEach((el) => {
+      el.disabled = !allowed;
+    });
+
+    const headerBar = actionButtons[0]?.parentElement;
+    if (headerBar) {
+      let permBadge = document.getElementById('focusRoleRestrictionNotice');
+      if (!allowed) {
+        if (!permBadge) {
+          permBadge = document.createElement('span');
+          permBadge.id = 'focusRoleRestrictionNotice';
+          permBadge.className = 'text-xs font-medium text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-lg';
+          permBadge.textContent = '🔒 สิทธิ์กรอกรายการโฟกัสจำกัดเฉพาะ "พี่นกเล็ก" และ "แอดมิน" เท่านั้น';
+          headerBar.appendChild(permBadge);
+        }
+        permBadge.style.display = 'inline-flex';
+      } else if (permBadge) {
+        permBadge.style.display = 'none';
+      }
+    }
+  }
+
+  function syncDailyCheckboxBeforeSave() {
+    document.querySelectorAll('.daily-done-checkbox').forEach((cb) => {
+      const row = cb.closest('tr');
+      if (!row) return;
+      const numInput = row.querySelector('input[type="number"]');
+      if (numInput) {
+        numInput.value = cb.checked ? '1' : '0';
+        numInput.dispatchEvent(new Event('input', { bubbles: true }));
+        numInput.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    });
+  }
+
+  function collectFocusRowsPayload() {
+    const focusSec = document.getElementById('tab-focus');
+    if (!focusSec) return [];
+    const rows = Array.from(focusSec.querySelectorAll('tbody tr'));
+    const items = [];
+
+    rows.forEach((tr) => {
+      if (tr.querySelector('td[colspan]')) return;
+      const inputs = Array.from(tr.querySelectorAll('input[type="text"]'));
+      const selects = Array.from(tr.querySelectorAll('select'));
+      const checkbox = tr.querySelector('input[type="checkbox"]');
+      const customerInput = tr.querySelector('input[data-focus-customer="1"]');
+
+      const datetimeText = (tr.cells[0]?.textContent || '').trim();
+      const customer = customerInput
+        ? customerInput.value.trim()
+        : (inputs[0]?.value || tr.cells[2]?.textContent || '').trim();
+      const task = (
+        inputs.find((i) => i !== customerInput && (i.placeholder || '').includes('รายละเอียด'))?.value ||
+        inputs[1]?.value ||
+        tr.cells[4]?.textContent ||
+        ''
+      ).trim();
+      const note = (
+        inputs.find((i) => i !== customerInput && (i.placeholder || '').includes('หมายเหตุ'))?.value ||
+        inputs[2]?.value ||
+        tr.cells[5]?.textContent ||
+        ''
+      ).trim();
+      const statusSelect = selects.find((s) =>
+        Array.from(s.options).some((o) => o.textContent.includes('รอดำเนินการ') || o.textContent.includes('เสร็จแล้ว'))
+      );
+      const status = statusSelect ? statusSelect.value : 'รอดำเนินการ';
+      const acknowledged = checkbox ? checkbox.checked : false;
+
+      if (task || customer || note || acknowledged || tr.classList.contains('focus-new-row')) {
+        items.push({
+          datetime: datetimeText,
+          customer,
+          task,
+          status,
+          note,
+          acknowledged,
+          updatedBy: isAdminActive() ? 'Admin' : 'พี่นกเล็ก'
+        });
+      }
+    });
+
+    return items;
+  }
+
+  async function handleSaveFocusClick(e) {
+    if (!canEditFocusTasks()) {
+      if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      alert('สิทธิ์การกรอก/บันทึกรายการโฟกัสมีเฉพาะ "พี่นกเล็ก" และ "แอดมิน" เท่านั้นครับ');
+      return;
+    }
+
+    const payload = collectFocusRowsPayload();
+    const apiUrl = window.API_URL || window.GAS_URL || window.SCRIPT_URL || '';
+
+    const nativeFnNames = ['saveFocusTasks', 'saveFocusData', 'submitFocusTasks', 'saveFocus'];
+    for (const fnName of nativeFnNames) {
+      if (typeof window[fnName] === 'function') {
+        try {
+          await window[fnName](payload);
+          return;
+        } catch (err) {
+          console.error(err);
+        }
+      }
+    }
+
+    if (apiUrl) {
+      try {
+        await fetch(apiUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'saveFocusTasks',
+            sheet: 'FocusTasks',
+            items: payload
+          })
+        });
+        alert('ส่งข้อมูลรายการโฟกัสไปบันทึกเรียบร้อยแล้วครับ');
+        return;
+      } catch (err) {
+        console.error(err);
+        alert('เกิดข้อผิดพลาดในการส่งข้อมูลรายการโฟกัสครับ');
+        return;
+      }
+    }
+
+    alert('บันทึกรายการโฟกัสบนหน้าจอเรียบร้อยแล้วครับ (ไม่พบ URL ระบบหลังบ้าน)');
+  }
+
+  document.addEventListener(
+    'click',
+    (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      const label = (btn.textContent || '').trim();
+
+      if (label.includes('บันทึกข้อมูลการทำงานประจำวัน')) {
+        syncDailyCheckboxBeforeSave();
+      } else if (label.includes('บันทึกรายการโฟกัส')) {
+        handleSaveFocusClick(e);
+      } else if (label.includes('เพิ่มรายการโฟกัส') && !canEditFocusTasks()) {
+        e.preventDefault();
+        e.stopPropagation();
+        alert('สิทธิ์การเพิ่มรายการโฟกัสมีเฉพาะ "พี่นกเล็ก" และ "แอดมิน" เท่านั้นครับ');
+      }
+    },
+    true
+  );
+
+  const permObs = new MutationObserver(() => enforceFocusPermissionUI());
+  permObs.observe(document.body, { childList: true, subtree: true, attributes: true });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', enforceFocusPermissionUI);
+  } else {
+    enforceFocusPermissionUI();
+  }
+})();
     </script>
 </body>
 </html>
