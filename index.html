@@ -1311,6 +1311,25 @@ function closeAuthModal() {
     modal.classList.add('hidden');
   }
 }
+        function loadDailyForm() {
+  if (typeof renderDailyLogs === 'function') {
+    renderDailyLogs();
+  }
+  if (typeof renderFocusTable === 'function') {
+    renderFocusTable();
+  }
+  if (typeof renderMatrixTable === 'function') {
+    renderMatrixTable();
+  }
+}
+
+if (typeof renderAll !== 'function') {
+  function renderAll() {
+    loadDailyForm();
+    if (typeof renderDashboard === 'function') renderDashboard();
+    if (typeof renderMonthlySummary === 'function') renderMonthlySummary();
+  }
+}
         </script>
 </body>
 </html>
