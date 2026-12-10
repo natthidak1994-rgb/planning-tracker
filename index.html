@@ -2208,7 +2208,11 @@
     }
 
     const payload = collectFocusRowsPayload();
-    const apiUrl = window.API_URL || window.GAS_URL || window.SCRIPT_URL || '';
+    const apiUrl =
+  window.API_URL ||
+  window.GAS_URL ||
+  window.SCRIPT_URL ||
+  'https://script.google.com/macros/s/AKfycbxBA8Iqo9ak03kwDwJE6xQCyvys37mAQ8Z3ejEAlogIMCb69nudNBo5hIKopBDgTIsz/exec';
 
     const nativeFnNames = ['saveFocusTasks', 'saveFocusData', 'submitFocusTasks', 'saveFocus'];
     for (const fnName of nativeFnNames) {
@@ -2229,10 +2233,12 @@
           mode: 'no-cors',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            action: 'saveFocusTasks',
-            sheet: 'FocusTasks',
-            items: payload
-          })
+  action: 'saveFocusTasks',
+  sheet: 'FocusTasks',
+  key: 'current_focus_tasks',
+      focusTasks: Array.isArray(payload) ? payload : (payload.focusTasks || payload.items || payload),
+      items: payload
+    })
         });
         alert('ส่งข้อมูลรายการโฟกัสไปบันทึกเรียบร้อยแล้วครับ');
         return;
